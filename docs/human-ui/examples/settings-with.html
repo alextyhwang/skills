@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Settings · Fieldnote Studio · Tandem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  :root{
+    --bg:#ffffff;
+    --side:#f4f4f2;
+    --ink:#16181b;
+    --ink-2:#4b515a;
+    --ink-3:#737983;
+    --line:#e2e3e5;
+    --line-2:#eeeff0;
+    --hover:#f2f3f3;
+    --accent:#0d6b5b;
+    --accent-ink:#0a5547;
+    --accent-soft:#e5f1ee;
+    --danger:#b42318;
+    --danger-soft:#fdeeec;
+    --warn:#8a4600;
+    --warn-soft:#fff4e2;
+    --warn-line:#f3d9ae;
+    --radius:8px;
+    --ring:0 0 0 2px #fff, 0 0 0 4px var(--accent);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:24px}
+  @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto} *{transition:none!important;animation:none!important}}
+  body{margin:0;background:var(--bg);color:var(--ink);font:400 14px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+  .num{font-variant-numeric:tabular-nums}
+  a{color:var(--accent-ink);text-underline-offset:2px}
+  button,input,select{font:inherit;color:inherit}
+  :focus-visible{outline:none;box-shadow:var(--ring);border-radius:6px}
+  [hidden]{display:none!important}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  svg.lucide{width:16px;height:16px;stroke-width:1.75;flex:none}
+
+  /* ---------- shell ---------- */
+  .shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+  .side{background:var(--side);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:16px 12px}
+  .back{display:inline-flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-weight:500}
+  .back:hover{background:#e9e9e6;color:var(--ink)}
+  .ws{display:flex;align-items:center;gap:10px;padding:18px 8px 14px}
+  .ws-mark{width:32px;height:32px;border-radius:7px;background:#1f3d37;color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px;letter-spacing:.02em}
+  .ws-name{font-weight:600;line-height:1.2}
+  .ws-sub{color:var(--ink-3);font-size:12.5px}
+  .nav-group{margin-top:14px}
+  .nav-label{font-size:12px;font-weight:500;color:var(--ink-3);padding:0 8px 4px}
+  .nav a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;color:var(--ink-2);text-decoration:none;font-weight:500;margin:1px 0}
+  .nav a:hover{background:#e9e9e6;color:var(--ink)}
+  .nav a[aria-current="true"]{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+  .nav a[aria-current="true"] svg{color:var(--accent)}
+  .nav .count{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:500}
+  .nav .flag{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#c2610c}
+  .side-foot{margin-top:auto;padding:12px 8px 4px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px}
+  .side-foot .who{font-weight:500;line-height:1.2}
+  .side-foot .mail{color:var(--ink-3);font-size:12.5px}
+
+  main{min-width:0}
+  .content{max-width:840px;margin:0 auto;padding:40px 48px 120px}
+  .page-title{font-size:26px;line-height:1.2;font-weight:600;margin:0 0 4px;letter-spacing:-.01em}
+  .page-sub{color:var(--ink-2);margin:0}
+
+  section.block{padding:40px 0 8px;border-top:1px solid var(--line);margin-top:40px}
+  section.block:first-of-type{margin-top:28px}
+  .block-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+  h2{font-size:19px;line-height:1.3;font-weight:600;margin:0;letter-spacing:-.005em}
+  .lede{color:var(--ink-2);margin:4px 0 0;max-width:60ch}
+  h3{font-size:14.5px;font-weight:600;margin:0 0 10px}
+  .muted{color:var(--ink-3)}
+  .hint{color:var(--ink-3);font-size:13px;margin:6px 0 0}
+  .saved{font-size:13px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px;opacity:0;transition:opacity .2s;white-space:nowrap;padding-top:4px}
+  .saved.show{opacity:1}
+  .saved svg{color:var(--accent)}
+
+  /* ---------- controls ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:7px;border:1px solid var(--line);background:#fff;font-weight:500;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);transition:background .12s,border-color .12s}
+  .btn:hover{background:var(--hover);border-color:#d3d5d8}
+  .btn-primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn-primary:hover{background:#2c3036;border-color:#2c3036}
+  .btn-accent{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn-accent:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+  .btn-danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .btn-danger:hover{background:#951d14;border-color:#951d14}
+  .btn-quiet{border-color:transparent;background:transparent;color:var(--ink-2)}
+  .btn-quiet:hover{background:var(--hover);border-color:transparent;color:var(--ink)}
+  .btn-sm{height:30px;padding:0 10px;font-size:13px}
+  .btn[disabled],.btn[aria-disabled="true"]{opacity:.45;cursor:not-allowed}
+  .icon-btn{width:32px;height:32px;padding:0;border-radius:7px;border:1px solid transparent;background:transparent;display:inline-grid;place-items:center;cursor:pointer;color:var(--ink-3)}
+  .icon-btn:hover{background:var(--hover);color:var(--ink)}
+  .icon-btn.danger:hover{background:var(--danger-soft);color:var(--danger)}
+
+  label.field-label{display:block;font-weight:500;margin-bottom:6px}
+  .input,.select{height:38px;border:1px solid #d6d8db;border-radius:7px;background:#fff;padding:0 11px;width:100%;transition:border-color .12s}
+  .input:hover,.select:hover{border-color:#c3c6ca}
+  .input:focus,.select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(13,107,91,.15)}
+  .input[aria-invalid="true"]{border-color:var(--danger)}
+  .input[aria-invalid="true"]:focus{box-shadow:0 0 0 3px rgba(180,35,24,.14)}
+  .select{appearance:none;padding-right:32px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23737983' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+  .select-sm{height:32px;font-size:13.5px;padding-left:9px;width:auto;min-width:112px}
+  .prefix{display:flex;align-items:stretch}
+  .prefix span{display:flex;align-items:center;padding:0 10px;border:1px solid #d6d8db;border-right:0;border-radius:7px 0 0 7px;background:#f7f7f6;color:var(--ink-3)}
+  .prefix .input{border-radius:0 7px 7px 0}
+  .error{color:var(--danger);font-size:13px;margin:6px 0 0;display:flex;gap:6px;align-items:flex-start}
+  .error svg{margin-top:2px}
+  .note-warn{color:var(--warn);font-size:13px;margin:6px 0 0;display:flex;gap:6px;align-items:flex-start}
+  .note-warn svg{margin-top:2px}
+
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:20px 24px}
+  .fields .full{grid-column:1/-1}
+  .logo-row{display:flex;align-items:center;gap:16px}
+  .logo-big{width:64px;height:64px;border-radius:12px;background:#1f3d37;color:#fff;display:grid;place-items:center;font-weight:600;font-size:22px;letter-spacing:.02em}
+
+  .choice{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff}
+  .choice:hover{border-color:#cfd2d5}
+  .choice:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+  .choice input{margin:3px 0 0;accent-color:var(--accent)}
+  .choice b{font-weight:500;display:block}
+  .choice span{color:var(--ink-3);font-size:13px}
+  .choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .seg{display:inline-flex;border:1px solid #d6d8db;border-radius:7px;padding:2px;background:#f7f7f6}
+  .seg label{position:relative}
+  .seg input{position:absolute;opacity:0;inset:0}
+  .seg span{display:block;padding:5px 14px;border-radius:5px;cursor:pointer;color:var(--ink-2);font-weight:500}
+  .seg input:checked+span{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(0,0,0,.05)}
+  .seg input:focus-visible+span{box-shadow:var(--ring)}
+
+  .savebar{position:fixed;bottom:20px;left:304px;right:48px;max-width:744px;margin:0 auto;z-index:30;display:flex;align-items:center;gap:12px;justify-content:space-between;background:var(--ink);color:#fff;border-radius:10px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(22,24,27,.18);transform:translateY(8px);opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+  .savebar.show{opacity:1;transform:none;pointer-events:auto}
+  .savebar .btn-quiet{color:#d7dadd}
+  .savebar .btn-quiet:hover{background:#2c3036;color:#fff}
+  .savebar .btn-save{background:#fff;color:var(--ink);border-color:#fff}
+  .savebar .btn-save:hover{background:#eceeef}
+
+  /* ---------- notifications ---------- */
+  .matrix{width:100%;border-collapse:collapse}
+  .matrix th{font-weight:500;color:var(--ink-3);font-size:13px;text-align:center;padding:0 8px 8px;width:88px}
+  .matrix th:first-child{text-align:left;width:auto;padding-left:0}
+  .matrix td{border-top:1px solid var(--line-2);padding:11px 8px;text-align:center}
+  .matrix td:first-child{text-align:left;padding-left:0}
+  .matrix .ev{font-weight:500}
+  .matrix .ev-sub{color:var(--ink-3);font-size:13px}
+  .matrix tr.group td{border-top:0;padding:18px 0 4px;font-size:13px;font-weight:600;color:var(--ink-2)}
+  .check{width:18px;height:18px;accent-color:var(--accent);cursor:pointer;margin:0}
+  .sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:28px}
+  .radio-list label{display:flex;gap:10px;align-items:flex-start;padding:5px 0;cursor:pointer}
+  .radio-list input{accent-color:var(--accent);margin:3px 0 0}
+  .switch{display:flex;gap:12px;align-items:flex-start;cursor:pointer}
+  .switch input{appearance:none;width:34px;height:20px;border-radius:999px;background:#c9ccd0;position:relative;flex:none;margin:1px 0 0;cursor:pointer;transition:background .15s}
+  .switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
+  .switch input:checked{background:var(--accent)}
+  .switch input:checked::after{transform:translateX(14px)}
+  .switch input:focus-visible{box-shadow:var(--ring)}
+
+  /* ---------- members ---------- */
+  .seat-line{font-size:13.5px;color:var(--ink-2);white-space:nowrap;padding-top:4px}
+  .seat-line b{color:var(--ink);font-weight:600}
+  .invite{border:1px solid var(--line);border-radius:10px;padding:16px;background:#fafaf9}
+  .invite-row{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px;align-items:start}
+  .roles{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+  .roles dt{font-weight:600;font-size:13px}
+  .roles dd{margin:2px 0 0;color:var(--ink-3);font-size:12.5px;line-height:1.45}
+  .seat-msg{margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--warn-soft);border:1px solid var(--warn-line);color:var(--warn);font-size:13px;display:flex;gap:8px;align-items:flex-start}
+  .seat-msg svg{margin-top:2px}
+  .seat-msg button{background:none;border:0;padding:0;color:inherit;font-weight:600;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+
+  .list-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 8px}
+  .search{position:relative;width:240px}
+  .search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+  .search .input{padding-left:32px;height:34px}
+  .people{list-style:none;margin:0;padding:0}
+  .people-head,.person{display:grid;grid-template-columns:minmax(0,1fr) 140px 128px 40px;gap:12px;align-items:center}
+  .people-head{font-size:13px;color:var(--ink-3);font-weight:500;padding:0 0 8px;border-bottom:1px solid var(--line)}
+  .person{padding:10px 0;border-bottom:1px solid var(--line-2)}
+  .who{display:flex;align-items:center;gap:12px;min-width:0}
+  .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:600;flex:none;color:#fff}
+  .who-txt{min-width:0}
+  .who-name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who-mail{color:var(--ink-3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .you{color:var(--ink-3);font-weight:400}
+  .role-static{font-size:13.5px;color:var(--ink-2);padding-left:10px}
+  .last{color:var(--ink-3);font-size:13px}
+  .tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 7px;border-radius:5px;background:#eef0f1;color:var(--ink-2);margin-left:6px;vertical-align:1px}
+  .empty{padding:28px 0;text-align:center;color:var(--ink-3)}
+  .person.leaving{opacity:0;transform:translateX(8px);transition:opacity .18s,transform .18s}
+  .person.entering{animation:enter .25s ease-out}
+  @keyframes enter{from{background:var(--accent-soft)}to{background:transparent}}
+
+  .pending{margin-top:28px}
+  .pending .person{grid-template-columns:minmax(0,1fr) 140px auto}
+  .pending .who-mail{white-space:normal}
+  .pending .acts{display:flex;gap:4px;justify-content:flex-end}
+  .av-pending{background:#fff!important;color:var(--ink-3)!important;border:1px dashed #c3c6ca}
+
+  /* ---------- integrations ---------- */
+  .apps{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px}
+  .app{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:14px;align-items:start;padding:16px;border-top:1px solid var(--line)}
+  .app:first-child{border-top:0}
+  .app-logo{width:40px;height:40px;border-radius:9px;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+  .app-logo img{width:20px;height:20px}
+  .app-name{font-weight:600}
+  .app-desc{color:var(--ink-2);margin-top:1px}
+  .app-meta{font-size:13px;color:var(--ink-3);margin-top:6px;display:flex;align-items:center;gap:6px}
+  .app-meta svg{width:14px;height:14px;color:var(--accent)}
+  .app-actions{display:flex;gap:6px;align-items:center;padding-top:2px}
+  .app.problem{background:var(--warn-soft)}
+  .app.problem .app-logo{border-color:var(--warn-line)}
+  .app-alert{font-size:13px;color:var(--warn);margin-top:6px;display:flex;gap:6px;align-items:flex-start}
+  .app-alert svg{width:14px;height:14px;margin-top:3px}
+  .app:first-child.problem{border-radius:10px 10px 0 0}
+
+  /* ---------- billing ---------- */
+  .plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;border:1px solid var(--line);border-radius:10px;padding:20px}
+  .plan-name{font-size:17px;font-weight:600}
+  .plan-price{color:var(--ink-2);margin-top:2px}
+  .plan-facts{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap}
+  .fact dt{font-size:12.5px;color:var(--ink-3)}
+  .fact dd{margin:1px 0 0;font-weight:500}
+  .seats-ctl{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+  .stepper{display:inline-flex;align-items:center;border:1px solid #d6d8db;border-radius:7px;overflow:hidden}
+  .stepper button{width:34px;height:34px;border:0;background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--ink-2)}
+  .stepper button:hover:not([disabled]){background:var(--hover);color:var(--ink)}
+  .stepper button[disabled]{color:#c3c6ca;cursor:not-allowed}
+  .stepper output{min-width:44px;text-align:center;font-weight:600;border-left:1px solid var(--line);border-right:1px solid var(--line);line-height:34px}
+  .seats-note{font-size:12.5px;color:var(--ink-3);max-width:220px}
+  .seat-change{font-size:13px;color:var(--ink-2)}
+  .seat-change b{color:var(--ink)}
+
+  .usage{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+  .meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .meter-label{font-weight:500}
+  .meter-val{font-size:13px;color:var(--ink-2)}
+  .bar{height:6px;border-radius:99px;background:#e9eaec;margin-top:8px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ink);border-radius:99px;transition:width .3s}
+  .bar.high i{background:#c2610c}
+  .meter-foot{font-size:12.5px;color:var(--ink-3);margin-top:6px}
+
+  .pay{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:32px;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .pay-card{display:flex;align-items:center;gap:12px}
+  .card-chip{width:42px;height:28px;border-radius:5px;border:1px solid var(--line);display:grid;place-items:center;background:#fff}
+  .card-chip img{width:28px;height:18px}
+
+  .invoices{width:100%;border-collapse:collapse;margin-top:8px}
+  .invoices th{text-align:left;font-size:13px;font-weight:500;color:var(--ink-3);padding:0 12px 8px 0;border-bottom:1px solid var(--line)}
+  .invoices td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line-2)}
+  .invoices td.r,.invoices th.r{text-align:right;padding-right:0}
+  .invoices .amt{font-variant-numeric:tabular-nums}
+  .paid{color:var(--ink-2)}
+
+  /* ---------- dialog & toast ---------- */
+  dialog{border:0;border-radius:12px;padding:0;width:min(440px,calc(100vw - 32px));box-shadow:0 24px 64px rgba(22,24,27,.24);color:var(--ink)}
+  dialog::backdrop{background:rgba(22,24,27,.4)}
+  .dlg-body{padding:22px 22px 8px}
+  .dlg-body h2{font-size:17px}
+  .dlg-body p{color:var(--ink-2);margin:8px 0 0}
+  .dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:16px 22px 20px}
+  .toast-wrap{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+  .toast{pointer-events:auto;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:9px;padding:10px 10px 10px 16px;box-shadow:0 8px 24px rgba(22,24,27,.2);animation:toast .18s ease-out;max-width:calc(100vw - 32px)}
+  .toast.err{background:#5c130d}
+  .toast button{background:transparent;border:1px solid #4b5058;color:#fff;border-radius:6px;padding:4px 10px;font-weight:500;cursor:pointer}
+  .toast button:hover{background:#2c3036}
+  @keyframes toast{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ---------- mobile ---------- */
+  .topbar{display:none}
+  @media (max-width: 900px){
+    .shell{grid-template-columns:1fr}
+    .side{display:none}
+    .topbar{display:block;position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line)}
+    .topbar-row{display:flex;align-items:center;gap:10px;padding:10px 12px}
+    .topbar-row .ws-mark{width:28px;height:28px;font-size:12px}
+    .topbar-row .t{font-weight:600;line-height:1.15}
+    .topbar-row .s{font-size:12px;color:var(--ink-3)}
+    .tabs{display:flex;gap:4px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+    .tabs::-webkit-scrollbar{display:none}
+    .tabs a{flex:none;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);text-decoration:none;font-weight:500;font-size:13.5px}
+    .tabs a[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+    html{scroll-padding-top:112px}
+    .content{padding:20px 16px 120px}
+    .page-head{display:none}
+    section.block{padding-top:28px;margin-top:28px}
+    section.block:first-of-type{margin-top:0;border-top:0;padding-top:8px}
+    .fields,.choices,.sub-grid{grid-template-columns:1fr}
+    .usage{grid-template-columns:1fr;gap:20px}
+    .roles{grid-template-columns:1fr 1fr}
+    .invite-row{grid-template-columns:1fr 1fr}
+    .invite-row .em{grid-column:1/-1}
+    .invite-row .btn{width:100%}
+    .block-head{flex-direction:column;gap:6px}
+    .people-head{display:none}
+    .person{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who act" "role last";row-gap:8px;padding:14px 0}
+    .person .who{grid-area:who}
+    .person .c-role{grid-area:role}
+    .person .last{grid-area:last;text-align:right}
+    .person .c-act{grid-area:act}
+    .pending .person{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who who" "role act"}
+    .pending .person .c-role{grid-area:role}
+    .pending .person .acts{grid-area:act}
+    .list-tools{flex-direction:column;align-items:stretch}
+    .search{width:100%}
+    .app{grid-template-columns:40px minmax(0,1fr)}
+    .app-actions{grid-column:2;padding-top:4px}
+    .plan{grid-template-columns:1fr}
+    .seats-ctl{align-items:flex-start;text-align:left}
+    .pay{flex-direction:column;align-items:flex-start}
+    .invoices .hide-sm{display:none}
+    .matrix th{width:58px;padding:0 4px 8px}
+    .matrix td{padding:11px 4px}
+    .btn,.input,.select{min-height:40px}
+    .btn-sm{min-height:34px}
+    .savebar{bottom:12px;left:12px;right:12px;flex-wrap:wrap}
+  }
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <aside class="side" aria-label="Settings navigation">
+    <a class="back" href="#"><i data-lucide="arrow-left"></i>Back to projects</a>
+    <div class="ws">
+      <div class="ws-mark" aria-hidden="true">FS</div>
+      <div>
+        <div class="ws-name">Fieldnote Studio</div>
+        <div class="ws-sub">Workspace settings</div>
+      </div>
+    </div>
+    <nav class="nav" aria-label="Settings sections">
+      <div class="nav-group">
+        <div class="nav-label">Workspace</div>
+        <a href="#profile" data-sec="profile"><i data-lucide="building-2"></i>Profile</a>
+        <a href="#members" data-sec="members"><i data-lucide="users"></i>Members and roles<span class="count num" id="navCount">9</span></a>
+        <a href="#integrations" data-sec="integrations"><i data-lucide="plug"></i>Integrations<span class="flag" title="GitHub needs to be reconnected"></span><span class="sr-only">(1 needs attention)</span></a>
+        <a href="#billing" data-sec="billing"><i data-lucide="receipt"></i>Billing</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Your account</div>
+        <a href="#notifications" data-sec="notifications"><i data-lucide="bell"></i>Notifications</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="av" style="background:#7a4b2a" aria-hidden="true">MO</div>
+      <div>
+        <div class="who">Maya Okafor</div>
+        <div class="mail">Owner</div>
+      </div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div class="topbar-row">
+        <a class="icon-btn" href="#" aria-label="Back to projects"><i data-lucide="arrow-left"></i></a>
+        <div class="ws-mark" aria-hidden="true">FS</div>
+        <div><div class="t">Settings</div><div class="s">Fieldnote Studio</div></div>
+      </div>
+      <nav class="tabs" aria-label="Settings sections">
+        <a href="#profile" data-sec="profile">Profile</a>
+        <a href="#members" data-sec="members">Members</a>
+        <a href="#integrations" data-sec="integrations">Integrations</a>
+        <a href="#billing" data-sec="billing">Billing</a>
+        <a href="#notifications" data-sec="notifications">Notifications</a>
+      </nav>
+    </div>
+
+    <div class="content">
+      <header class="page-head">
+        <h1 class="page-title">Settings</h1>
+        <p class="page-sub">Changes to the workspace apply to all 9 people in Fieldnote Studio.</p>
+      </header>
+
+      <!-- ================= PROFILE ================= -->
+      <section class="block" id="profile" aria-labelledby="h-profile">
+        <div class="block-head">
+          <div>
+            <h2 id="h-profile">Workspace profile</h2>
+            <p class="lede">How the workspace appears to members, guests and in shared links.</p>
+          </div>
+        </div>
+
+        <form id="profileForm" novalidate>
+          <div class="fields">
+            <div class="full">
+              <span class="field-label" style="display:block;font-weight:500;margin-bottom:8px">Logo</span>
+              <div class="logo-row">
+                <div class="logo-big" aria-hidden="true">FS</div>
+                <div>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap">
+                    <button type="button" class="btn btn-sm" id="uploadLogo"><i data-lucide="upload"></i>Upload image</button>
+                  </div>
+                  <p class="hint" style="margin-top:6px">PNG, JPG or SVG, at least 256 × 256 px. Without one, members see your initials.</p>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <label class="field-label" for="wsName">Workspace name</label>
+              <input class="input" id="wsName" name="name" value="Fieldnote Studio" maxlength="48" autocomplete="organization">
+            </div>
+            <div>
+              <label class="field-label" for="wsSlug">Workspace URL</label>
+              <div class="prefix"><span>tandem.app/</span><input class="input" id="wsSlug" name="slug" value="fieldnote" aria-describedby="slugMsg" spellcheck="false" autocapitalize="off"></div>
+              <div id="slugMsg" aria-live="polite"></div>
+            </div>
+
+            <div>
+              <label class="field-label" for="wsTz">Default time zone</label>
+              <select class="select" id="wsTz" name="tz">
+                <option>(GMT−10:00) Hawaii</option>
+                <option selected>(GMT−08:00) Pacific Time — Los Angeles</option>
+                <option>(GMT−07:00) Mountain Time — Denver</option>
+                <option>(GMT−06:00) Central Time — Chicago</option>
+                <option>(GMT−05:00) Eastern Time — New York</option>
+                <option>(GMT+00:00) London</option>
+                <option>(GMT+01:00) Berlin, Paris, Stockholm</option>
+                <option>(GMT+09:00) Tokyo</option>
+              </select>
+              <p class="hint">Used for due dates and daily summaries. Members can override it.</p>
+            </div>
+            <div>
+              <span class="field-label" id="weekLbl" style="display:block;font-weight:500;margin-bottom:6px">Week starts on</span>
+              <div class="seg" role="radiogroup" aria-labelledby="weekLbl">
+                <label><input type="radio" name="week" value="mon" checked><span>Monday</span></label>
+                <label><input type="radio" name="week" value="sun"><span>Sunday</span></label>
+              </div>
+              <p class="hint">Affects calendars, sprints and weekly reports.</p>
+            </div>
+
+            <fieldset class="full" style="border:0;padding:0;margin:0">
+              <legend class="field-label" style="padding:0;font-weight:500;margin-bottom:8px">Who can see new projects</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="vis" value="all" checked><div><b>Everyone in the workspace</b><span>Members can find and join any new project. Guests still need an invite.</span></div></label>
+                <label class="choice"><input type="radio" name="vis" value="invited"><div><b>Only people who are added</b><span>Projects stay private until someone adds members to them.</span></div></label>
+              </div>
+            </fieldset>
+          </div>
+
+          <div class="savebar" id="saveBar" role="region" aria-label="Unsaved changes">
+            <span>You have unsaved changes to the workspace profile.</span>
+            <span style="display:flex;gap:6px">
+              <button type="button" class="btn btn-quiet btn-sm" id="discardBtn">Discard</button>
+              <button type="submit" class="btn btn-save btn-sm" id="saveBtn">Save changes</button>
+            </span>
+          </div>
+        </form>
+      </section>
+
+      <!-- ================= MEMBERS ================= -->
+      <section class="block" id="members" aria-labelledby="h-members">
+        <div class="block-head">
+          <div>
+            <h2 id="h-members">Members and roles</h2>
+            <p class="lede">Owners and admins can invite people and change roles. Guests only see the projects they're added to and don't use a seat.</p>
+          </div>
+          <div class="seat-line num" id="seatLine"></div>
+        </div>
+
+        <form class="invite" id="inviteForm" novalidate>
+          <div class="invite-row">
+            <div class="em">
+              <label class="sr-only" for="inviteEmails">Email addresses</label>
+              <input class="input" id="inviteEmails" placeholder="Email addresses, separated by commas" autocomplete="off" aria-describedby="inviteMsg">
+            </div>
+            <div>
+              <label class="sr-only" for="inviteRole">Role</label>
+              <select class="select" id="inviteRole">
+                <option value="Admin">Admin</option>
+                <option value="Member" selected>Member</option>
+                <option value="Guest">Guest</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" type="submit"><i data-lucide="send"></i>Send invites</button>
+          </div>
+          <div id="inviteMsg" aria-live="polite"></div>
+          <dl class="roles">
+            <div><dt>Owner</dt><dd>Everything, including billing and deleting the workspace.</dd></div>
+            <div><dt>Admin</dt><dd>Manages members, roles and integrations.</dd></div>
+            <div><dt>Member</dt><dd>Creates projects and works on any visible task.</dd></div>
+            <div><dt>Guest</dt><dd>Only projects they're added to. Free.</dd></div>
+          </dl>
+        </form>
+
+        <div class="list-tools">
+          <h3 style="margin:0" id="memberCountH">Members</h3>
+          <div class="search">
+            <i data-lucide="search"></i>
+            <label class="sr-only" for="memberFilter">Find a member</label>
+            <input class="input" id="memberFilter" placeholder="Find by name or email" type="search">
+          </div>
+        </div>
+        <div class="people-head" aria-hidden="true"><span>Name</span><span>Role</span><span>Last active</span><span></span></div>
+        <ul class="people" id="peopleList" aria-labelledby="memberCountH"></ul>
+
+        <div class="pending" id="pendingWrap">
+          <h3 id="pendingH">Pending invites</h3>
+          <ul class="people" id="pendingList" aria-labelledby="pendingH" style="border-top:1px solid var(--line)"></ul>
+        </div>
+      </section>
+
+      <!-- ================= INTEGRATIONS ================= -->
+      <section class="block" id="integrations" aria-labelledby="h-integrations">
+        <div class="block-head">
+          <div>
+            <h2 id="h-integrations">Integrations</h2>
+            <p class="lede">Connect the tools your team already uses. Connections apply to the whole workspace.</p>
+          </div>
+        </div>
+        <ul class="apps" id="appList"></ul>
+      </section>
+
+      <!-- ================= BILLING ================= -->
+      <section class="block" id="billing" aria-labelledby="h-billing">
+        <div class="block-head">
+          <div>
+            <h2 id="h-billing">Billing</h2>
+            <p class="lede">Only owners can change the plan or payment method.</p>
+          </div>
+        </div>
+
+        <div class="plan">
+          <div>
+            <div class="plan-name">Team plan</div>
+            <div class="plan-price">$8 per seat each month, billed monthly</div>
+            <dl class="plan-facts">
+              <div class="fact"><dt>Next invoice</dt><dd class="num" id="nextAmt">$80.00 on Jan 1, 2027</dd></div>
+              <div class="fact"><dt>Member since</dt><dd>March 2025</dd></div>
+            </dl>
+            <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap">
+              <button class="btn btn-sm" type="button" data-toast="Plan comparison opens in a new tab.">Compare plans</button>
+              <button class="btn btn-sm btn-quiet" type="button" data-cancel>Cancel subscription</button>
+            </div>
+          </div>
+          <div class="seats-ctl">
+            <span id="seatsLbl" style="font-weight:500">Seats</span>
+            <div class="stepper" role="group" aria-labelledby="seatsLbl">
+              <button type="button" id="seatMinus" aria-label="Remove a seat"><i data-lucide="minus"></i></button>
+              <output id="seatOut" class="num" aria-live="polite">10</output>
+              <button type="button" id="seatPlus" aria-label="Add a seat"><i data-lucide="plus"></i></button>
+            </div>
+            <div id="seatInfo" class="seats-note" aria-live="polite"></div>
+            <button class="btn btn-accent btn-sm" type="button" id="seatApply" hidden>Update seats</button>
+          </div>
+        </div>
+
+        <h3 style="margin-top:32px">Usage this month</h3>
+        <div class="usage" style="margin-top:12px">
+          <div>
+            <div class="meter-top"><span class="meter-label">Seats</span><span class="meter-val num" id="mSeatsVal">9 of 10</span></div>
+            <div class="bar" id="mSeatsBar" role="progressbar" aria-label="Seats used" aria-valuemin="0" aria-valuemax="10" aria-valuenow="9"><i style="width:90%"></i></div>
+            <div class="meter-foot">Includes 1 pending invite. Guests are free.</div>
+          </div>
+          <div>
+            <div class="meter-top"><span class="meter-label">File storage</span><span class="meter-val num">18.4 of 100 GB</span></div>
+            <div class="bar" role="progressbar" aria-label="File storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="18.4"><i style="width:18.4%"></i></div>
+            <div class="meter-foot">10 GB per seat, shared across the workspace.</div>
+          </div>
+          <div>
+            <div class="meter-top"><span class="meter-label">Automation runs</span><span class="meter-val num">3,412 of 5,000</span></div>
+            <div class="bar" role="progressbar" aria-label="Automation runs used" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="3412"><i style="width:68.2%"></i></div>
+            <div class="meter-foot">Resets Jan 1. Runs pause at the limit.</div>
+          </div>
+        </div>
+
+        <div class="pay">
+          <div class="pay-card">
+            <div class="card-chip"><img src="https://cdn.jsdelivr.net/npm/simple-icons@10.0.0/icons/visa.svg" alt="Visa"></div>
+            <div>
+              <div style="font-weight:500">Visa ending in 4417</div>
+              <div class="muted" style="font-size:13px">Expires 08/2028 · Receipts go to billing@fieldnote.studio</div>
+            </div>
+          </div>
+          <button class="btn btn-sm" type="button" data-toast="Payment details open in a secure window.">Update payment details</button>
+        </div>
+
+        <h3 style="margin-top:28px;margin-bottom:0">Invoices</h3>
+        <table class="invoices">
+          <thead><tr><th>Date</th><th class="hide-sm">Invoice</th><th class="hide-sm">Seats</th><th>Amount</th><th>Status</th><th class="r"><span class="sr-only">Download</span></th></tr></thead>
+          <tbody id="invoiceBody"></tbody>
+        </table>
+      </section>
+
+      <!-- ================= NOTIFICATIONS ================= -->
+      <section class="block" id="notifications" aria-labelledby="h-notif">
+        <div class="block-head">
+          <div>
+            <h2 id="h-notif">Notifications</h2>
+            <p class="lede">Only affects you. Choose where Tandem tells you about activity in Fieldnote Studio.</p>
+          </div>
+          <span class="saved" id="notifSaved" role="status"><i data-lucide="check"></i>Saved</span>
+        </div>
+
+        <table class="matrix" id="matrix">
+          <thead>
+            <tr><th scope="col">Activity</th><th scope="col">Email</th><th scope="col">Desktop</th><th scope="col">Slack</th></tr>
+          </thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+
+        <div class="sub-grid">
+          <fieldset style="border:0;padding:0;margin:0">
+            <legend style="padding:0"><h3>Email delivery</h3></legend>
+            <div class="radio-list" id="digest">
+              <label><input type="radio" name="digest" value="instant"><span>Send each email as it happens</span></label>
+              <label><input type="radio" name="digest" value="daily" checked><span>One summary each weekday at 9:00 AM</span></label>
+              <label><input type="radio" name="digest" value="weekly"><span>One summary on Monday mornings</span></label>
+            </div>
+          </fieldset>
+          <div>
+            <h3>Quiet hours</h3>
+            <label class="switch"><input type="checkbox" id="quiet" checked><span>Pause desktop and Slack notifications from 7:00 PM to 8:00 AM and on weekends<br><span class="muted" style="font-size:13px">Mentions from admins still come through.</span></span></label>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle" aria-describedby="dlgText">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h2 id="dlgTitle"></h2>
+      <p id="dlgText"></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" value="cancel" autofocus>Cancel</button>
+      <button class="btn btn-danger" value="ok" id="dlgOk"></button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast-wrap" id="toasts" aria-live="polite"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const ICON = (n) => `<i data-lucide="${n}"></i>`;
+const refreshIcons = () => window.lucide && lucide.createIcons();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- toast ---------- */
+function toast(msg, opts = {}) {
+  const t = document.createElement('div');
+  t.className = 'toast' + (opts.error ? ' err' : '');
+  t.innerHTML = `<span>${esc(msg)}</span>`;
+  if (opts.undo) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = 'Undo';
+    b.onclick = () => { opts.undo(); t.remove(); };
+    t.appendChild(b);
+  }
+  $('#toasts').appendChild(t);
+  setTimeout(() => t.remove(), opts.undo ? 7000 : 4000);
+}
+document.querySelectorAll('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+/* ---------- confirm dialog ---------- */
+function confirmDlg({ title, text, ok }) {
+  const d = $('#dlg');
+  $('#dlgTitle').textContent = title;
+  $('#dlgText').textContent = text;
+  $('#dlgOk').textContent = ok;
+  d.returnValue = '';
+  d.showModal();
+  return new Promise(res => d.addEventListener('close', () => res(d.returnValue === 'ok'), { once: true }));
+}
+document.querySelector('[data-cancel]').addEventListener('click', async () => {
+  const yes = await confirmDlg({ title: 'Cancel the Team plan?', text: 'Fieldnote Studio stays on Team until Jan 1, 2027, then moves to the Free plan: 3 members, 2 GB of storage and no automations. Nothing is deleted.', ok: 'Cancel subscription' });
+  if (yes) toast('Subscription set to end on Jan 1, 2027.');
+});
+
+/* ---------- state ---------- */
+const PRICE = 8;
+let seats = 10;
+const palette = ['#7a4b2a','#2f5d8a','#5b6b2e','#8a3b52','#3d6b63','#6a4c8c','#8a5a14','#3f4a59','#9b3f2b'];
+let members = [
+  { id: 1, name: 'Maya Okafor', email: 'maya@fieldnote.studio', role: 'Owner', last: 'Now', you: true, tasks: 0 },
+  { id: 2, name: 'Daniel Reyes', email: 'daniel@fieldnote.studio', role: 'Admin', last: 'Today', tasks: 11 },
+  { id: 3, name: 'Priya Raman', email: 'priya@fieldnote.studio', role: 'Admin', last: 'Today', tasks: 8 },
+  { id: 4, name: 'Hana Sato', email: 'hana@fieldnote.studio', role: 'Member', last: 'Today', tasks: 17 },
+  { id: 5, name: 'Tomás Lindqvist', email: 'tomas@fieldnote.studio', role: 'Member', last: 'Yesterday', tasks: 9 },
+  { id: 6, name: 'Ines Moreau', email: 'ines@fieldnote.studio', role: 'Member', last: 'Dec 10', tasks: 6 },
+  { id: 7, name: 'Leila Haddad', email: 'leila@fieldnote.studio', role: 'Member', last: 'Dec 9', tasks: 12 },
+  { id: 8, name: 'Owen Mercer', email: 'owen@fieldnote.studio', role: 'Member', last: 'Oct 28', tasks: 14 },
+  { id: 9, name: 'Sam Whitfield', email: 'sam.whitfield@harborbikes.com', role: 'Guest', last: 'Dec 4', tasks: 2, note: 'Harbor Bikes' },
+];
+let invites = [
+  { id: 101, email: 'jordan.kim@fieldnote.studio', role: 'Member', sent: 'Sent Dec 8 · expires Dec 15' },
+  { id: 102, email: 'alex.petrov@harborbikes.com', role: 'Guest', sent: 'Sent Dec 3 · expires Dec 10', expired: true },
+];
+let nextId = 200;
+
+const usesSeat = r => r !== 'Guest';
+const seatsUsed = () => members.filter(m => usesSeat(m.role)).length + invites.filter(i => usesSeat(i.role) && !i.expired).length;
+const initials = n => n.split(/[\s.@]+/).filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
+const colorFor = s => palette[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length];
+
+/* ---------- members ---------- */
+function roleSelect(m) {
+  if (m.role === 'Owner') return `<span class="role-static">Owner</span>`;
+  const opts = ['Admin', 'Member', 'Guest'].map(r => `<option${r === m.role ? ' selected' : ''}>${r}</option>`).join('');
+  return `<label class="sr-only" for="role-${m.id}">Role for ${esc(m.name)}</label><select class="select select-sm" id="role-${m.id}" data-role="${m.id}">${opts}</select>`;
+}
+function renderMembers(highlight) {
+  const q = $('#memberFilter').value.trim().toLowerCase();
+  const list = members.filter(m => !q || (m.name + ' ' + m.email).toLowerCase().includes(q));
+  $('#memberCountH').textContent = `Members (${members.length})`;
+  $('#navCount').textContent = members.length;
+  $('#peopleList').innerHTML = list.length ? list.map(m => `
+    <li class="person${m.id === highlight ? ' entering' : ''}" data-id="${m.id}">
+      <div class="who">
+        <div class="av" style="background:${colorFor(m.name)}" aria-hidden="true">${initials(m.name)}</div>
+        <div class="who-txt">
+          <div class="who-name">${esc(m.name)}${m.you ? ' <span class="you">(you)</span>' : ''}${m.note ? `<span class="tag">${esc(m.note)}</span>` : ''}</div>
+          <div class="who-mail">${esc(m.email)}</div>
+        </div>
+      </div>
+      <div class="c-role">${roleSelect(m)}</div>
+      <div class="last">${m.you ? 'Active now' : esc(m.last)}</div>
+      <div class="c-act">${m.role === 'Owner' ? '' : `<button class="icon-btn danger" type="button" data-remove="${m.id}" aria-label="Remove ${esc(m.name)}" title="Remove from workspace">${ICON('user-minus')}</button>`}</div>
+    </li>`).join('') : `<li class="empty">No members match “${esc(q)}”.</li>`;
+  renderPending();
+  renderSeats();
+  refreshIcons();
+}
+function renderPending() {
+  $('#pendingWrap').hidden = !invites.length;
+  $('#pendingH').textContent = `Pending invites (${invites.length})`;
+  $('#pendingList').innerHTML = invites.map(i => `
+    <li class="person" data-inv="${i.id}">
+      <div class="who">
+        <div class="av av-pending" aria-hidden="true">${ICON('mail')}</div>
+        <div class="who-txt">
+          <div class="who-name">${esc(i.email)}</div>
+          <div class="who-mail" style="${i.expired ? 'color:var(--warn)' : ''}">${i.expired ? 'Invite expired Dec 10. Resend to give them another 7 days.' : esc(i.sent)}</div>
+        </div>
+      </div>
+      <div class="c-role"><span class="role-static">${i.role}</span></div>
+      <div class="acts">
+        <button class="btn btn-sm${i.expired ? '' : ' btn-quiet'}" type="button" data-resend="${i.id}">Resend</button>
+        <button class="btn btn-sm btn-quiet" type="button" data-revoke="${i.id}">Revoke</button>
+      </div>
+    </li>`).join('');
+}
+function renderSeats() {
+  const used = seatsUsed();
+  const pendingSeats = invites.filter(i => usesSeat(i.role) && !i.expired).length;
+  $('#seatLine').innerHTML = `<b>${used} of ${seats}</b> seats used · <a href="#billing">Manage seats</a>`;
+  $('#mSeatsVal').textContent = `${used} of ${seats}`;
+  const bar = $('#mSeatsBar');
+  bar.setAttribute('aria-valuenow', used); bar.setAttribute('aria-valuemax', seats);
+  bar.querySelector('i').style.width = Math.min(100, used / seats * 100) + '%';
+  bar.classList.toggle('high', used >= seats);
+  bar.nextElementSibling.textContent = (pendingSeats ? `Includes ${pendingSeats} pending invite${pendingSeats > 1 ? 's' : ''}. ` : '') + 'Guests are free.';
+  renderStepper();
+}
+
+$('#memberFilter').addEventListener('input', () => renderMembers());
+
+$('#peopleList').addEventListener('change', e => {
+  const sel = e.target.closest('[data-role]'); if (!sel) return;
+  const m = members.find(x => x.id === +sel.dataset.role);
+  const prev = m.role, next = sel.value;
+  if (!usesSeat(prev) && usesSeat(next) && seatsUsed() >= seats) {
+    sel.value = prev;
+    toast(`All ${seats} seats are in use. Add a seat in Billing to make ${m.name.split(' ')[0]} ${next === 'Admin' ? 'an' : 'a'} ${next}.`, { error: true });
+    return;
+  }
+  m.role = next;
+  renderSeats();
+  toast(`${m.name} is now ${next === 'Admin' ? 'an' : 'a'} ${next.toLowerCase()}.`, { undo: () => { m.role = prev; renderMembers(); } });
+});
+
+$('#peopleList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-remove]'); if (!b) return;
+  const idx = members.findIndex(x => x.id === +b.dataset.remove);
+  const m = members[idx];
+  const first = m.name.split(' ')[0];
+  const ok = await confirmDlg({
+    title: `Remove ${m.name}?`,
+    text: `${first} loses access to Fieldnote Studio right away. ${m.tasks ? `Their ${m.tasks} open task${m.tasks > 1 ? 's stay' : ' stays'} in place, unassigned.` : ''}${usesSeat(m.role) ? ' Their seat stays on your plan until you lower the seat count in Billing.' : ''}`,
+    ok: 'Remove member'
+  });
+  if (!ok) { b.focus(); return; }
+  const row = b.closest('.person');
+  row.classList.add('leaving');
+  setTimeout(() => {
+    members.splice(idx, 1);
+    renderMembers();
+    toast(`${m.name} was removed.`, { undo: () => { members.splice(idx, 0, m); renderMembers(m.id); } });
+  }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 180);
+});
+
+$('#pendingList').addEventListener('click', e => {
+  const rs = e.target.closest('[data-resend]'), rv = e.target.closest('[data-revoke]');
+  if (rs) {
+    const i = invites.find(x => x.id === +rs.dataset.resend);
+    if (i.expired && usesSeat(i.role) && seatsUsed() >= seats) { toast('No free seats for this invite. Add a seat in Billing first.', { error: true }); return; }
+    i.expired = false; i.sent = 'Sent today · expires Dec 18';
+    renderMembers();
+    toast(`Invite resent to ${i.email}.`);
+  }
+  if (rv) {
+    const idx = invites.findIndex(x => x.id === +rv.dataset.revoke);
+    const [i] = invites.splice(idx, 1);
+    renderMembers();
+    toast(`Invite to ${i.email} revoked.`, { undo: () => { invites.splice(idx, 0, i); renderMembers(); } });
+  }
+});
+
+$('#inviteForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const field = $('#inviteEmails'), msg = $('#inviteMsg'), role = $('#inviteRole').value;
+  const raw = field.value.split(/[\s,;]+/).filter(Boolean);
+  msg.innerHTML = ''; field.removeAttribute('aria-invalid');
+  if (!raw.length) { field.setAttribute('aria-invalid', 'true'); msg.innerHTML = `<p class="error">${ICON('circle-alert')}Enter at least one email address.</p>`; refreshIcons(); field.focus(); return; }
+  const bad = raw.filter(x => !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+  if (bad.length) { field.setAttribute('aria-invalid', 'true'); msg.innerHTML = `<p class="error">${ICON('circle-alert')}${esc(bad.join(', '))} ${bad.length > 1 ? "aren't valid email addresses" : "isn't a valid email address"}.</p>`; refreshIcons(); field.focus(); return; }
+  const known = raw.filter(x => members.some(m => m.email === x.toLowerCase()) || invites.some(i => i.email === x.toLowerCase()));
+  if (known.length) { field.setAttribute('aria-invalid', 'true'); msg.innerHTML = `<p class="error">${ICON('circle-alert')}${esc(known.join(', '))} ${known.length > 1 ? 'are' : 'is'} already in the workspace or invited.</p>`; refreshIcons(); field.focus(); return; }
+  if (usesSeat(role) && seatsUsed() + raw.length > seats) {
+    const need = seatsUsed() + raw.length - seats;
+    msg.innerHTML = `<div class="seat-msg">${ICON('triangle-alert')}<span>Inviting ${raw.length} ${role === 'Admin' ? 'admin' : 'member'}${raw.length > 1 ? 's' : ''} needs ${need} more seat${need > 1 ? 's' : ''} ($${need * PRICE}/month). <button type="button" id="addNeeded">Add ${need} seat${need > 1 ? 's' : ''} and send</button> or invite them as guests.</span></div>`;
+    refreshIcons();
+    $('#addNeeded').onclick = () => { seats += need; pendingSeats = seats; sendInvites(raw, role); };
+    return;
+  }
+  sendInvites(raw, role);
+});
+function sendInvites(list, role) {
+  list.forEach(email => invites.unshift({ id: nextId++, email: email.toLowerCase(), role, sent: 'Sent just now · expires Dec 18' }));
+  $('#inviteEmails').value = ''; $('#inviteMsg').innerHTML = '';
+  renderMembers();
+  toast(list.length > 1 ? `${list.length} invites sent.` : `Invite sent to ${list[0]}.`);
+}
+
+/* ---------- billing ---------- */
+let pendingSeats = seats;
+const money = n => '$' + n.toFixed(2);
+function renderStepper() {
+  const used = seatsUsed();
+  if (pendingSeats < used) pendingSeats = used;
+  $('#seatOut').textContent = pendingSeats;
+  $('#seatMinus').disabled = pendingSeats <= used;
+  $('#seatPlus').disabled = pendingSeats >= 50;
+  const diff = pendingSeats - seats;
+  $('#seatApply').hidden = diff === 0;
+  if (diff === 0) {
+    $('#seatInfo').textContent = pendingSeats <= used ? `${used} seats are in use. Remove a member or revoke an invite to go lower.` : `${pendingSeats - used} seat${pendingSeats - used > 1 ? 's' : ''} free for new members.`;
+  } else {
+    $('#seatInfo').innerHTML = `<span class="seat-change">${diff > 0 ? '+' : '−'}${Math.abs(diff)} seat${Math.abs(diff) > 1 ? 's' : ''} · next invoice <b>${money(pendingSeats * PRICE)}</b></span>`;
+    $('#seatApply').textContent = diff > 0 ? `Add ${diff} seat${diff > 1 ? 's' : ''}` : `Remove ${-diff} seat${diff < -1 ? 's' : ''}`;
+  }
+  $('#nextAmt').textContent = `${money(seats * PRICE)} on Jan 1, 2027`;
+}
+$('#seatMinus').onclick = () => { pendingSeats--; renderStepper(); };
+$('#seatPlus').onclick = () => { pendingSeats++; renderStepper(); };
+$('#seatApply').onclick = () => {
+  const before = seats; seats = pendingSeats;
+  renderSeats();
+  toast(seats > before ? `Seats raised to ${seats}. You're charged a prorated amount today.` : `Seats lowered to ${seats} from your next invoice.`);
+};
+
+const invoices = [
+  ['Dec 1, 2026', 'FS-2026-012', 10, 80],
+  ['Nov 1, 2026', 'FS-2026-011', 9, 72],
+  ['Oct 1, 2026', 'FS-2026-010', 9, 72],
+  ['Sep 1, 2026', 'FS-2026-009', 8, 64],
+  ['Aug 1, 2026', 'FS-2026-008', 8, 64],
+  ['Jul 1, 2026', 'FS-2026-007', 7, 56],
+];
+$('#invoiceBody').innerHTML = invoices.map(([d, n, s, a]) => `
+  <tr><td>${d}</td><td class="hide-sm num muted">${n}</td><td class="hide-sm num">${s}</td><td class="amt">${money(a)}</td><td class="paid">Paid</td>
+  <td class="r"><button class="btn btn-sm btn-quiet" type="button" data-toast="Downloading ${n}.pdf" aria-label="Download invoice ${n} as PDF">${ICON('download')}PDF</button></td></tr>`).join('');
+document.querySelectorAll('#invoiceBody [data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+/* ---------- integrations ---------- */
+const SI = slug => `https://cdn.jsdelivr.net/npm/simple-icons@10.0.0/icons/${slug}.svg`;
+let apps = [
+  { key: 'github', name: 'GitHub', desc: 'Link commits and pull requests to tasks, and close tasks when a PR merges.', state: 'error',
+    alert: 'Access expired on Dec 9. New commits and pull requests aren’t linking to tasks.', meta: '4 repositories · connected by Daniel Reyes' },
+  { key: 'slack', name: 'Slack', desc: 'Post project updates to channels and let people get notifications in Slack.', state: 'on', meta: 'fieldnote.slack.com · posts to #studio-updates' },
+  { key: 'figma', name: 'Figma', desc: 'Show live previews of Figma files attached to tasks.', state: 'on', meta: '23 files attached · connected by Hana Sato' },
+  { key: 'googlecalendar', name: 'Google Calendar', desc: 'Put task due dates and milestones on each member’s calendar.', state: 'off' },
+  { key: 'googledrive', name: 'Google Drive', desc: 'Attach Drive files to tasks without downloading them first.', state: 'off' },
+];
+function renderApps() {
+  $('#appList').innerHTML = apps.map(a => {
+    let body = '', actions = '';
+    if (a.state === 'error') {
+      body = `<div class="app-alert">${ICON('triangle-alert')}<span>${esc(a.alert)}</span></div>`;
+      actions = `<button class="btn btn-sm btn-primary" type="button" data-connect="${a.key}">Reconnect</button>`;
+    } else if (a.state === 'on') {
+      body = `<div class="app-meta">${ICON('check')}<span>Connected · ${esc(a.meta)}</span></div>`;
+      actions = `<button class="btn btn-sm" type="button" data-toast-app="${a.name}">Settings</button><button class="btn btn-sm btn-quiet" type="button" data-disconnect="${a.key}">Disconnect</button>`;
+    } else if (a.state === 'busy') {
+      body = `<div class="app-meta" style="color:var(--ink-2)"><span>Waiting for ${esc(a.name)} to confirm access…</span></div>`;
+      actions = `<button class="btn btn-sm" type="button" disabled>Connecting…</button>`;
+    } else {
+      actions = `<button class="btn btn-sm" type="button" data-connect="${a.key}">Connect</button>`;
+    }
+    return `<li class="app${a.state === 'error' ? ' problem' : ''}">
+      <div class="app-logo"><img src="${SI(a.key)}" alt="" loading="lazy"></div>
+      <div><div class="app-name">${a.name}</div><div class="app-desc">${a.desc}</div>${body}</div>
+      <div class="app-actions">${actions}</div></li>`;
+  }).join('');
+  const problem = apps.some(a => a.state === 'error');
+  document.querySelectorAll('.nav .flag, .nav .flag + .sr-only').forEach(el => el.hidden = !problem);
+  refreshIcons();
+}
+$('#appList').addEventListener('click', async e => {
+  const c = e.target.closest('[data-connect]'), d = e.target.closest('[data-disconnect]'), s = e.target.closest('[data-toast-app]');
+  if (s) toast(`${s.dataset.toastApp} settings open in a panel.`);
+  if (c) {
+    const a = apps.find(x => x.key === c.dataset.connect);
+    const was = a.state; a.state = 'busy'; renderApps();
+    setTimeout(() => {
+      a.state = 'on';
+      if (was === 'error') a.meta = '4 repositories · reconnected by you';
+      else a.meta = a.key === 'googlecalendar' ? 'members can turn it on in their own settings' : 'connected by you';
+      renderApps();
+      toast(`${a.name} ${was === 'error' ? 'reconnected. Links from the last 2 days are catching up.' : 'connected.'}`);
+    }, 1400);
+  }
+  if (d) {
+    const a = apps.find(x => x.key === d.dataset.disconnect);
+    const ok = await confirmDlg({ title: `Disconnect ${a.name}?`, text: a.key === 'slack' ? 'Tandem stops posting to #studio-updates and Slack notifications turn off for everyone. Past messages stay in Slack.' : `${a.name} previews stop updating for everyone in the workspace. Attached links stay on their tasks.`, ok: 'Disconnect' });
+    if (!ok) return;
+    a.state = 'off'; renderApps();
+    if (a.key === 'slack') renderMatrix();
+    toast(`${a.name} disconnected.`);
+  }
+});
+
+/* ---------- notifications ---------- */
+const events = [
+  ['Your work', [
+    ['assign', 'A task is assigned to you', '', [1, 1, 1]],
+    ['mention', 'Someone mentions you', 'In comments, descriptions and project updates', [1, 1, 1]],
+    ['due', 'A task of yours is due tomorrow', '', [1, 0, 0]],
+    ['status', 'A task you created changes status', '', [0, 1, 0]],
+  ]],
+  ['Things you follow', [
+    ['comment', 'New comments on tasks you follow', '', [0, 1, 1]],
+    ['update', 'A project update is posted', 'Weekly status notes from project leads', [1, 0, 1]],
+  ]],
+  ['Workspace', [
+    ['join', 'Someone joins or leaves the workspace', 'Sent to owners and admins only', [1, 0, 0]],
+  ]],
+];
+const notif = {};
+events.forEach(([, rows]) => rows.forEach(([k, , , v]) => notif[k] = v.slice()));
+function renderMatrix() {
+  const slackOn = apps.find(a => a.key === 'slack').state === 'on';
+  const ch = ['Email', 'Desktop', 'Slack'];
+  $('#matrixBody').innerHTML = events.map(([g, rows]) =>
+    `<tr class="group"><td colspan="4">${g}</td></tr>` + rows.map(([k, label, sub]) => `
+      <tr><td><div class="ev">${label}</div>${sub ? `<div class="ev-sub">${sub}</div>` : ''}</td>
+      ${ch.map((c, i) => {
+        const dis = c === 'Slack' && !slackOn;
+        return `<td><input class="check" type="checkbox" data-k="${k}" data-i="${i}" aria-label="${c}: ${label}"${notif[k][i] && !dis ? ' checked' : ''}${dis ? ' disabled title="Connect Slack in Integrations to use this"' : ''}></td>`;
+      }).join('')}</tr>`).join('')).join('') +
+    (slackOn ? '' : `<tr><td colspan="4" class="hint" style="border-top:1px solid var(--line-2);padding-top:12px">Slack is disconnected. <a href="#integrations">Reconnect it</a> to get notifications there.</td></tr>`);
+}
+let savedTimer;
+function flashSaved() { const s = $('#notifSaved'); s.classList.add('show'); clearTimeout(savedTimer); savedTimer = setTimeout(() => s.classList.remove('show'), 2200); }
+$('#matrixBody').addEventListener('change', e => { const c = e.target; if (!c.dataset.k) return; notif[c.dataset.k][+c.dataset.i] = c.checked ? 1 : 0; flashSaved(); });
+$('#digest').addEventListener('change', flashSaved);
+$('#quiet').addEventListener('change', flashSaved);
+
+/* ---------- profile form ---------- */
+const form = $('#profileForm');
+const snapshot = () => JSON.stringify(Object.fromEntries(new FormData(form)));
+let base = snapshot();
+function validateSlug() {
+  const v = $('#wsSlug').value, el = $('#slugMsg'), f = $('#wsSlug');
+  let ok = true;
+  if (!/^[a-z0-9-]{3,40}$/.test(v)) {
+    ok = false; f.setAttribute('aria-invalid', 'true');
+    el.innerHTML = `<p class="error">${ICON('circle-alert')}Use 3–40 lowercase letters, numbers or hyphens.</p>`;
+  } else if (v === 'tandem' || v === 'harbor-bikes') {
+    ok = false; f.setAttribute('aria-invalid', 'true');
+    el.innerHTML = `<p class="error">${ICON('circle-alert')}tandem.app/${esc(v)} is taken. Try another.</p>`;
+  } else {
+    f.removeAttribute('aria-invalid');
+    el.innerHTML = v !== JSON.parse(base).slug ? `<p class="note-warn">${ICON('info')}Old links to tandem.app/${esc(JSON.parse(base).slug)} will stop working.</p>` : '';
+  }
+  refreshIcons();
+  return ok;
+}
+function checkDirty() {
+  const dirty = snapshot() !== base;
+  $('#saveBar').classList.toggle('show', dirty);
+  $('#saveBar').toggleAttribute('inert', !dirty);
+}
+const nameOk = () => $('#wsName').value.trim().length > 0;
+form.addEventListener('input', e => { if (e.target.id === 'wsSlug') validateSlug(); checkDirty(); $('#saveBtn').disabled = !nameOk() || $('#wsSlug').getAttribute('aria-invalid') === 'true'; });
+form.addEventListener('change', checkDirty);
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  if (!nameOk()) { $('#wsName').setAttribute('aria-invalid', 'true'); $('#wsName').focus(); return; }
+  if (!validateSlug()) { $('#wsSlug').focus(); return; }
+  $('#wsName').removeAttribute('aria-invalid');
+  base = snapshot();
+  const n = $('#wsName').value.trim();
+  document.querySelectorAll('.ws-name').forEach(x => x.textContent = n);
+  document.querySelector('.topbar .s').textContent = n;
+  validateSlug(); checkDirty();
+  toast('Workspace profile saved.');
+});
+$('#discardBtn').onclick = () => {
+  const b = JSON.parse(base);
+  $('#wsName').value = b.name; $('#wsSlug').value = b.slug; $('#wsTz').value = b.tz;
+  form.querySelector(`[name=week][value=${b.week}]`).checked = true;
+  form.querySelector(`[name=vis][value=${b.vis}]`).checked = true;
+  $('#wsName').removeAttribute('aria-invalid');
+  validateSlug(); checkDirty(); $('#saveBtn').disabled = false;
+};
+$('#uploadLogo').onclick = () => toast('Choose an image from your computer.');
+checkDirty();
+
+/* ---------- scrollspy ---------- */
+const links = document.querySelectorAll('[data-sec]');
+const setCurrent = id => links.forEach(a => a.setAttribute('aria-current', a.dataset.sec === id ? 'true' : 'false'));
+const secs = [...document.querySelectorAll('section.block')];
+function spy() {
+  const y = window.innerHeight * 0.3;
+  let cur = secs[0].id;
+  secs.forEach(s => { if (s.getBoundingClientRect().top <= y) cur = s.id; });
+  if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) cur = secs[secs.length - 1].id;
+  setCurrent(cur);
+  const tab = document.querySelector(`.tabs a[data-sec="${cur}"]`);
+  if (tab && getComputedStyle(document.querySelector('.topbar')).display !== 'none') {
+    const t = tab.parentElement; const l = tab.offsetLeft - 12;
+    if (l < t.scrollLeft || l + tab.offsetWidth > t.scrollLeft + t.clientWidth) t.scrollLeft = l;
+  }
+}
+addEventListener('scroll', spy, { passive: true });
+
+/* ---------- init ---------- */
+renderApps();
+renderMatrix();
+renderMembers();
+spy();
+refreshIcons();
+</script>
+</body>
+</html>
