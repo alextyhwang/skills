@@ -7,7 +7,7 @@ Reusable [Agent Skills](https://agentskills.io/specification) for practical crea
 
 ## human-ui
 
-Remove the tells that make an interface look AI-generated, and keep everything that gives it character. Based on [LLM UI Smells](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb) and the discussion under it. The palette, typefaces, charts and voice stay; the eyebrow labels, pulsing dots, invented telemetry, decorative monospace, haze and sales filler go. Then a craft pass finishes the job: it closes the gaps the removals leave, sets one clear hierarchy, puts the brand color on solid surfaces instead of glow, and spends the accent only where it matters, so the page looks better rather than just emptier. It ends by listing each change with the tell or rule behind it.
+Remove the tells that make an interface look AI-generated, and keep everything that gives it character. Based on [LLM UI Smells](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb) and the discussion under it. The palette, typefaces, charts and voice stay; the eyebrow labels, pulsing dots, invented telemetry, decorative monospace, haze and sales filler go. Then a craft pass finishes the job: it closes the gaps the removals leave, sets one clear hierarchy, keeps glow or gradient only where it is the page's look (as one consistent treatment, not five stacked effects), and spends the accent only where it matters, so the page looks better rather than just emptier. It ends by listing each change with the tell or rule behind it.
 
 Install with the [skills CLI](https://skills.sh/docs/cli):
 

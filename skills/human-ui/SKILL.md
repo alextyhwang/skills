@@ -74,11 +74,11 @@ screenshots before changing anything.
 
 ### Effects
 
-- **Atmosphere for its own sake:** purple or indigo gradients, aurora blobs,
-  glow, glassmorphism, star fields, grids and noise behind everything, gradient
-  text on every heading. A brand color is character; the haze around it
-  usually is not. Keep the color, drop the haze, unless the effect shows depth
-  or state.
+- **Atmosphere stacked for its own sake:** aurora blobs, star fields, grids,
+  noise, scan lines and glass all layered behind the same page, gradient text
+  on every heading. When glow or gradient is the page's look, it is
+  character: keep it, as one consistent treatment rather than five competing
+  ones. Remove only the layers that add noise and nothing else.
 - **Choreography:** every section fading up on scroll, parallax, hover effects
   that move several things at once. Keep feedback quick and local.
 
@@ -122,10 +122,11 @@ typefaces, charts and voice, and makes them look intentional.
   larger than everything else. Use three or four type sizes per component, not
   eight. Secondary text is clearly quieter, but still readable (4.5:1 for body
   text).
-- **Calm surfaces.** Pick one way to separate things: a solid fill, a 1px
-  border or a soft shadow, not all three plus a glow. Keep the brand's color,
-  but let it sit on solid surfaces instead of hazes; one quiet light source at
-  most. Use one corner radius family and one spacing scale throughout.
+- **Consistent surfaces.** Pick one way to separate things: a fill, a 1px
+  border or a soft shadow, not all three stacked. If the page's look is glow
+  or gradient, keep it and apply it the same way everywhere, instead of
+  stripping it to flat panels. Use one corner radius family and one spacing
+  scale throughout.
 - **Spend the accent color.** The accent goes on the primary action and the
   data that matters, not on every label, border and icon. When everything is
   highlighted, nothing is.
@@ -142,6 +143,8 @@ the new one without being told which is which.
 Removing tells must not:
 
 - move a warm, dark or colorful palette toward white and gray;
+- strip the glow, gradient or texture that gives a page its mood, leaving
+  flat panels where there was atmosphere;
 - change a typeface at all, unless it is monospace worn as a costume; a serif,
   script or display face that sets the tone stays;
 - remove or simplify a chart, graph, illustration or product visual that
