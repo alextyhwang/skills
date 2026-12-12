@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today · Ridgeline Coffee Roasters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f4f1ec;
+    --surface: #fffdfa;
+    --surface-2: #f8f5f0;
+    --line: #e5ded4;
+    --line-strong: #d3c9bc;
+    --ink: #231a15;
+    --ink-2: #4b3f37;
+    --muted: #7d7067;
+    --faint: #a89d93;
+    --ember: #b8470f;
+    --ember-soft: #f6e4d8;
+    --ok: #3d7a4f;
+    --ok-soft: #e3efe5;
+    --warn: #9a6512;
+    --warn-soft: #f7ecd6;
+    --bad: #b2321f;
+    --bad-soft: #f8e1dc;
+    --transit: #3c5a78;
+    --transit-soft: #e2e9f0;
+    --radius: 10px;
+    --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 14px/1.45 var(--sans);
+    font-feature-settings: "tnum" 1;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font: inherit; color: inherit; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; border-radius: 4px; }
+  .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .mono { font-family: var(--mono); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---------- Top bar ---------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 28px;
+    height: 56px; padding: 0 24px;
+    background: var(--ink); color: #f3ece4;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .brand svg { flex: none; }
+  .brand small { font-weight: 400; color: #b5a89c; }
+  .nav { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav a {
+    padding: 6px 12px; border-radius: 6px; text-decoration: none;
+    color: #c9bdb1; font-weight: 500; white-space: nowrap;
+  }
+  .nav a:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .nav a[aria-current="page"] { color: #fff; background: rgba(255,255,255,0.1); }
+  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 16px; color: #b5a89c; font-size: 13px; white-space: nowrap; }
+  .avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: #4a3a30; color: #f3ece4; font-size: 12px; font-weight: 600;
+  }
+
+  /* ---------- Page ---------- */
+  .page { padding: 22px 24px 40px; max-width: 1600px; margin: 0 auto; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 18px; }
+  .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ember); margin: 0 0 4px; }
+  h1 { font-size: 26px; line-height: 1.15; letter-spacing: -0.02em; margin: 0; font-weight: 600; }
+  .summary { margin: 6px 0 0; color: var(--ink-2); font-size: 15px; }
+  .summary strong { font-weight: 600; color: var(--ink); }
+  .summary .flag { color: var(--bad); font-weight: 600; }
+  .head-actions { display: flex; gap: 8px; flex: none; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 12px; border-radius: 8px;
+    border: 1px solid var(--line-strong); background: var(--surface);
+    font-weight: 500; font-size: 13px; cursor: pointer;
+  }
+  .btn:hover { border-color: var(--muted); }
+  .btn-primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn-primary:hover { background: #3a2d25; border-color: #3a2d25; }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .col { display: grid; gap: 18px; min-width: 0; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px 12px; }
+  .panel-head h2 { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
+  .panel-head .meta { color: var(--muted); font-size: 13px; margin-top: 1px; }
+  .panel-head-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+
+  /* chips */
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  }
+  .chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+  .chip.ok { background: var(--ok-soft); color: var(--ok); }
+  .chip.live { background: var(--ember-soft); color: var(--ember); }
+  .chip.queued { background: var(--surface-2); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); }
+  .chip.transit { background: var(--transit-soft); color: var(--transit); }
+
+  /* ---------- Roast timeline ---------- */
+  .timeline { padding: 2px 18px 14px; }
+  .tl-axis, .tl-lane { display: grid; grid-template-columns: 116px 1fr; align-items: center; }
+  .tl-axis { height: 18px; }
+  .tl-ticks { position: relative; height: 100%; }
+  .tl-ticks span { position: absolute; top: 0; transform: translateX(-50%); font-size: 11px; color: var(--faint); }
+  .tl-lane { height: 34px; margin-top: 6px; }
+  .tl-label { font-size: 12px; color: var(--ink-2); font-weight: 600; line-height: 1.2; }
+  .tl-label small { display: block; font-weight: 400; color: var(--muted); }
+  .tl-track { position: relative; height: 100%; border-radius: 6px; background-color: var(--surface-2); }
+  .tl-hour { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line); }
+  .tl-block {
+    position: absolute; top: 4px; bottom: 4px; border-radius: 4px;
+    display: grid; place-items: center; overflow: hidden;
+    font: 500 10px/1 var(--mono); letter-spacing: 0.02em;
+    border: 0; padding: 0; cursor: default;
+  }
+  .tl-block.done { background: #d9cfc3; color: var(--ink-2); }
+  .tl-block.roasting { background: var(--ember); color: #fff; }
+  .tl-block.queued { background: var(--surface); color: var(--muted); box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .now-line { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); border-radius: 2px; pointer-events: none; }
+  .now-line::after { content: ""; position: absolute; top: -3px; left: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+  .tl-now-label { position: absolute; top: 0; transform: translateX(-50%); font: 600 11px/1 var(--sans); color: var(--ink); background: var(--surface); padding: 2px 4px; border-radius: 3px; }
+
+  /* ---------- Tables ---------- */
+  .table-wrap { border-top: 1px solid var(--line); }
+  table { width: 100%; border-collapse: collapse; }
+  th {
+    text-align: left; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--muted); padding: 9px 12px; background: var(--surface-2); border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  th:first-child, td:first-child { padding-left: 18px; }
+  th:last-child, td:last-child { padding-right: 18px; }
+  .right { text-align: right; }
+  .t-main { font-weight: 600; color: var(--ink); }
+  .t-sub { color: var(--muted); font-size: 12.5px; }
+  .t-time { font-family: var(--mono); font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+  tr.is-done td { color: var(--muted); }
+  tr.is-done .t-main { color: var(--ink-2); font-weight: 500; }
+  tr.is-live td { background: #fdf3ec; }
+  tr.is-live td:first-child { box-shadow: inset 3px 0 0 var(--ember); }
+
+  td[data-c="status"] { white-space: nowrap; }
+  tr[hidden] { display: none !important; }
+  .done-toggle td, .done-toggle td:first-child { padding: 0; background: var(--surface-2); }
+  .link-btn { display: flex; align-items: center; gap: 8px; width: 100%; border: 0; background: transparent; padding: 9px 18px; cursor: pointer; text-align: left; font-size: 13px; font-weight: 600; color: var(--ink-2); }
+  .link-btn:hover { color: var(--ink); }
+  .link-btn svg { transition: transform 0.15s; flex: none; }
+  .link-btn[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .link-btn .t-sub { font-weight: 400; margin-left: auto; }
+  .profile { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 6px; vertical-align: 1px; }
+  .profile.light { background: #f3e7cf; color: #85621d; }
+  .profile.medium { background: #ecdccb; color: #7a4a24; }
+  .profile.dark { background: #3b2a21; color: #f1e2d3; }
+  .profile.omni { background: #e8e2f0; color: #5a4a7a; }
+
+  /* orders */
+  .seg { display: inline-flex; padding: 3px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; gap: 2px; }
+  .seg button {
+    border: 0; background: transparent; padding: 4px 10px; border-radius: 6px; font-size: 12.5px; font-weight: 500;
+    color: var(--ink-2); cursor: pointer; white-space: nowrap;
+  }
+  .seg button:hover { color: var(--ink); }
+  .seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(35,26,21,0.12), 0 0 0 1px var(--line); }
+  .seg .count { font-size: 11.5px; color: var(--muted); margin-left: 4px; }
+  .seg button[data-filter="attention"] .count { color: var(--bad); font-weight: 500; }
+
+  .steps { display: flex; gap: 3px; width: 92px; margin-bottom: 5px; }
+  .steps i { flex: 1; height: 5px; border-radius: 2px; background: var(--line); }
+  .steps i.on { background: var(--ink-2); }
+  .steps.transit i.on { background: var(--transit); }
+  .steps.hold i.on { background: var(--bad); }
+  .stage { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .stage.hold { color: var(--bad); }
+  .stage.transit { color: var(--transit); }
+  .due-today { color: var(--ember); font-weight: 600; }
+  .ship-line { font-size: 13px; color: var(--ink-2); }
+  .ship-line .track { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .alert-text { color: var(--bad); font-weight: 500; }
+  .empty { padding: 28px 18px; text-align: center; color: var(--muted); }
+
+  /* ---------- Revenue ---------- */
+  .rev-top { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; padding: 0 18px 6px; flex-wrap: wrap; }
+  .rev-big { font-size: 38px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; font-variant-numeric: tabular-nums; }
+  .rev-delta { margin-top: 8px; font-size: 13px; color: var(--muted); }
+  .rev-delta b { color: var(--ok); font-weight: 600; }
+  .pace { text-align: right; font-size: 13px; color: var(--muted); }
+  .pace .num { color: var(--ink); font-weight: 500; }
+  .pace-bar { position: relative; width: 168px; height: 6px; border-radius: 3px; background: var(--line); margin: 6px 0 0 auto; }
+  .pace-bar .fill { position: absolute; inset: 0 auto 0 0; background: var(--ember); border-radius: 3px; }
+  .pace-bar .mark { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+
+  .chart { position: relative; padding: 4px 10px 0 6px; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .chart .gridline { stroke: var(--line); stroke-width: 1; }
+  .chart .axis-label { fill: var(--faint); font: 10.5px var(--sans); }
+  .tooltip {
+    position: absolute; pointer-events: none; z-index: 2;
+    background: var(--ink); color: #f6efe7; padding: 7px 9px; border-radius: 6px;
+    font-size: 12px; line-height: 1.4; white-space: nowrap; opacity: 0; transform: translate(-50%, -100%);
+    transition: opacity 0.12s;
+  }
+  .tooltip.show { opacity: 1; }
+  .tooltip .num { color: #fff; }
+  .tooltip span { color: #b9ab9e; }
+  .legend { display: flex; gap: 16px; padding: 6px 18px 0; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
+
+  .channels { padding: 14px 18px 16px; border-top: 1px solid var(--line); margin-top: 12px; }
+  .channel-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; background: var(--surface); }
+  .channel-bar div { height: 100%; }
+  .channel-list { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .channel-list div { font-size: 12.5px; color: var(--muted); }
+  .channel-list b { display: block; font-weight: 600; font-size: 15px; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .channel-list i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; }
+
+  /* ---------- Inventory ---------- */
+  .inv-alert {
+    margin: 0 18px 12px; padding: 10px 12px; border-radius: 8px;
+    background: var(--bad-soft); color: #7d2416; font-size: 13px; display: flex; gap: 10px; align-items: flex-start;
+  }
+  .inv-alert svg { flex: none; margin-top: 1px; }
+  .inv-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .inv-row { display: grid; grid-template-columns: minmax(0, 1fr) 128px 70px; gap: 14px; align-items: center; padding: 10px 18px; border-bottom: 1px solid var(--line); }
+  .inv-row:last-child { border-bottom: 0; }
+  .inv-name { font-weight: 600; }
+  .inv-name .chip { margin-left: 6px; vertical-align: 1px; font-size: 11px; padding: 1px 7px; }
+  .inv-note { font-size: 12.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .inv-row.critical .inv-note { color: var(--bad); }
+  .inv-row.low .inv-note { color: var(--warn); }
+  .inv-bar { position: relative; height: 8px; border-radius: 4px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .inv-bar .fill { position: absolute; inset: 0 auto 0 0; border-radius: 4px; background: #9c8775; }
+  .inv-row.low .inv-bar .fill { background: #d39b3c; }
+  .inv-row.critical .inv-bar .fill { background: var(--bad); }
+  .inv-bar .reorder { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); opacity: 0.55; border-radius: 1px; }
+  .inv-kg { text-align: right; }
+  .inv-kg b { display: block; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .inv-kg span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .inv-row.critical .inv-kg span { color: var(--bad); font-weight: 600; }
+  .inv-row.low .inv-kg span { color: var(--warn); font-weight: 600; }
+  .inv-foot { display: flex; justify-content: space-between; gap: 12px; padding: 10px 18px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); background: var(--surface-2); border-radius: 0 0 var(--radius) var(--radius); }
+  .inv-foot .key { display: inline-flex; align-items: center; gap: 6px; }
+  .inv-foot .key i { width: 2px; height: 12px; background: var(--ink); opacity: 0.55; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1180px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 760px) {
+    body { font-size: 14px; }
+    .topbar { gap: 12px; padding: 0 14px; height: auto; min-height: 52px; flex-wrap: wrap; padding-top: 10px; }
+    .brand small, .topbar-right .updated { display: none; }
+    .topbar-right { margin-left: auto; }
+    .nav { order: 3; width: calc(100% + 28px); margin: 0 -14px; padding: 4px 10px 8px; }
+    .page { padding: 16px 12px 32px; }
+    .page-head { flex-direction: column; align-items: stretch; gap: 14px; }
+    h1 { font-size: 23px; }
+    .summary { font-size: 14px; }
+    .head-actions .btn { flex: 1; justify-content: center; }
+    .panel-head { padding: 14px 14px 10px; flex-wrap: wrap; }
+    .panel-head-right { justify-content: flex-start; width: 100%; }
+    .seg { width: 100%; overflow-x: auto; scrollbar-width: none; }
+    .seg::-webkit-scrollbar { display: none; }
+    .timeline { padding: 2px 14px 12px; overflow-x: auto; }
+    .tl-inner { min-width: 560px; }
+    .tl-axis, .tl-lane { grid-template-columns: 92px 1fr; }
+
+    /* tables become stacked cards */
+    table, thead, tbody, tr, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    tr { padding: 12px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 4px 12px; }
+    tr:last-child { border-bottom: 0; }
+    td, td:first-child, td:last-child { padding: 0; border: 0; }
+    tr.is-live td { background: transparent; }
+    tr.is-live { background: #fdf3ec; box-shadow: inset 3px 0 0 var(--ember); }
+    tr.is-live td:first-child { box-shadow: none; }
+    .right { text-align: left; }
+
+    .roast-table tr { grid-template-columns: 56px 1fr auto; grid-template-areas: "time coffee status" "time meta meta"; }
+    .roast-table td[data-c="time"] { grid-area: time; padding-top: 1px; }
+    .roast-table td[data-c="coffee"] { grid-area: coffee; }
+    .roast-table td[data-c="status"] { grid-area: status; text-align: right; }
+    .roast-table td[data-c="roaster"], .roast-table td[data-c="kg"], .roast-table td[data-c="for"] { grid-area: auto; font-size: 12.5px; color: var(--muted); }
+    .roast-table td[data-c="roaster"] { display: none; }
+    .roast-table td[data-c="kg"], .roast-table td[data-c="for"] { display: none; }
+    .roast-table .m-meta { display: block !important; grid-area: meta; }
+    .roast-table tr.done-toggle { display: block; padding: 0; }
+    .link-btn { padding: 10px 14px; flex-wrap: wrap; }
+    .link-btn .t-sub { margin-left: 20px; width: 100%; }
+    td[data-c="status"] .t-sub { display: block; margin-top: 3px; }
+
+    .order-table tr { grid-template-columns: 1fr auto; grid-template-areas: "cust kg" "stage due" "ship ship"; }
+    .order-table td[data-c="cust"] { grid-area: cust; }
+    .order-table td[data-c="kg"] { grid-area: kg; text-align: right; }
+    .order-table td[data-c="due"] { grid-area: due; text-align: right; align-self: end; font-size: 13px; }
+    .order-table td[data-c="stage"] { grid-area: stage; margin-top: 6px; }
+    .order-table td[data-c="ship"] { grid-area: ship; margin-top: 2px; }
+
+    .inv-row { grid-template-columns: minmax(0, 1fr) 76px; gap: 6px 12px; padding: 11px 14px; }
+    .inv-row .inv-bar { grid-column: 1 / -1; grid-row: 2; }
+    .inv-alert { margin: 0 14px 12px; }
+    .inv-foot { flex-direction: column; gap: 4px; padding: 10px 14px; }
+    .rev-top { padding: 0 14px 6px; }
+    .pace { text-align: left; }
+    .pace-bar { margin-left: 0; }
+    .legend { padding: 6px 14px 0; }
+    .channels { padding: 14px; }
+    .channel-list { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  .m-meta { display: none; font-size: 12.5px; color: var(--muted); }
+
+  @media print {
+    .topbar, .head-actions, .seg { display: none; }
+    body { background: #fff; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <circle cx="13" cy="13" r="12" fill="#b8470f"/>
+      <path d="M4.5 17.5 L10 10.5 L13 14 L16 9.5 L21.5 17.5 Z" fill="#231a15"/>
+      <path d="M10 10.5 L11.6 12.6 L13 11.4 Z M16 9.5 L17.4 11.6 L15.2 11.8 Z" fill="#f3ece4"/>
+    </svg>
+    <span>Ridgeline <small>Coffee Roasters</small></span>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="#" aria-current="page">Today</a>
+    <a href="#roast">Roasting</a>
+    <a href="#orders">Orders</a>
+    <a href="#inventory">Green inventory</a>
+    <a href="#">Customers</a>
+    <a href="#revenue">Reports</a>
+  </nav>
+  <div class="topbar-right">
+    <span class="updated">Updated 7:58 AM</span>
+    <span class="avatar" title="Maya Okafor, Production lead">MO</span>
+  </div>
+</header>
+
+<main class="page">
+  <div class="page-head">
+    <div>
+      <p class="eyebrow">Morning sheet</p>
+      <h1>Friday, December 11</h1>
+      <p class="summary" id="summary"></p>
+    </div>
+    <div class="head-actions">
+      <button class="btn" type="button" onclick="window.print()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M6 14h12v7H6z"/></svg>
+        Print roast sheet
+      </button>
+      <button class="btn btn-primary" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        New order
+      </button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <!-- Roast schedule -->
+      <section class="panel" id="roast" aria-labelledby="roast-h">
+        <div class="panel-head">
+          <div>
+            <h2 id="roast-h">Today's roast schedule</h2>
+            <div class="meta" id="roast-meta"></div>
+          </div>
+          <div class="panel-head-right" id="roast-chips"></div>
+        </div>
+        <div class="timeline" aria-hidden="true"><div class="tl-inner" id="timeline"></div></div>
+        <div class="table-wrap">
+          <table class="roast-table">
+            <caption class="sr-only">Roast batches for Friday, December 11</caption>
+            <thead><tr><th>Start</th><th>Coffee</th><th>Roaster</th><th class="right">Green</th><th>For</th><th>Status</th></tr></thead>
+            <tbody id="roast-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Orders -->
+      <section class="panel" id="orders" aria-labelledby="orders-h">
+        <div class="panel-head">
+          <div>
+            <h2 id="orders-h">Open wholesale orders</h2>
+            <div class="meta" id="orders-meta"></div>
+          </div>
+          <div class="panel-head-right">
+            <div class="seg" role="group" aria-label="Filter orders" id="order-filter"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="order-table">
+            <caption class="sr-only">Open wholesale orders</caption>
+            <thead><tr><th>Customer &amp; items</th><th class="right">Kg</th><th>Due</th><th>Stage</th><th>Shipping</th></tr></thead>
+            <tbody id="order-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div class="col">
+      <!-- Revenue -->
+      <section class="panel" id="revenue" aria-labelledby="rev-h">
+        <div class="panel-head">
+          <div>
+            <h2 id="rev-h">December revenue</h2>
+            <div class="meta">Month to date, through 7:58 AM today</div>
+          </div>
+        </div>
+        <div class="rev-top">
+          <div>
+            <div class="rev-big" id="rev-total"></div>
+            <div class="rev-delta" id="rev-delta"></div>
+          </div>
+          <div class="pace" id="rev-pace"></div>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span><i style="border-color: var(--ember)"></i>Dec 2026</span>
+          <span><i style="border-color: var(--ink); border-top-style: dashed"></i>Pace to target</span>
+          <span><i style="border-color: #c9bcae"></i>Dec 2025</span>
+        </div>
+        <div class="chart" id="chart"><div class="tooltip" id="tooltip"></div></div>
+        <div class="channels">
+          <div class="channel-bar" id="channel-bar" aria-hidden="true"></div>
+          <div class="channel-list" id="channel-list"></div>
+        </div>
+      </section>
+
+      <!-- Inventory -->
+      <section class="panel" id="inventory" aria-labelledby="inv-h">
+        <div class="panel-head">
+          <div>
+            <h2 id="inv-h">Green coffee inventory</h2>
+            <div class="meta" id="inv-meta"></div>
+          </div>
+          <div class="panel-head-right">
+            <div class="seg" role="group" aria-label="Sort inventory" id="inv-sort">
+              <button type="button" data-sort="cover" aria-pressed="true">By days of cover</button>
+              <button type="button" data-sort="kg" aria-pressed="false">By weight</button>
+            </div>
+          </div>
+        </div>
+        <div id="inv-alert"></div>
+        <ul class="inv-list" id="inv-list"></ul>
+        <div class="inv-foot">
+          <span class="key"><i></i>Reorder point</span>
+          <span>Days of cover use the trailing 4-week roast rate</span>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+(() => {
+  const NOW = 7 * 60 + 58; // 7:58 AM
+  const fmtUSD = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  const fmtNum = new Intl.NumberFormat("en-US");
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const clock = m => { const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, "0"); return `${h > 12 ? h - 12 : h}:${mm}`; };
+  const clockAP = m => `${clock(m)} ${m >= 720 ? "PM" : "AM"}`;
+
+  /* ---------------- Roast schedule ---------------- */
+  const roasters = {
+    loring: { name: "Loring S35", sub: "35 kg · Bay 1" },
+    diedrich: { name: "Diedrich IR-12", sub: "12 kg · Bay 2" }
+  };
+  const t = (h, m) => h * 60 + m;
+  const batches = [
+    { r: "loring",   start: t(6,30), dur: 14, code: "GUJ", coffee: "Ethiopia Guji Hambela", profile: "light",  kg: 22, for: "Bluebird Café · retail bags", yield: 18.9 },
+    { r: "loring",   start: t(6,55), dur: 15, code: "HUI", coffee: "Colombia Huila La Plata", profile: "medium", kg: 30, for: "Ridgeline Espresso base", yield: 25.6 },
+    { r: "diedrich", start: t(7,5),  dur: 13, code: "DEC", coffee: "Colombia Decaf, Sugarcane EA", profile: "medium", kg: 12, for: "Pine Hall Dining", yield: 10.2 },
+    { r: "loring",   start: t(7,20), dur: 15, code: "CER", coffee: "Brazil Cerrado Mineiro", profile: "medium", kg: 34, for: "Ridgeline Espresso base", yield: 29.1 },
+    { r: "loring",   start: t(7,45), dur: 16, code: "HUE", coffee: "Guatemala Huehuetenango", profile: "medium", kg: 30, for: "Lantern Bakery · Saltwater Hotel" },
+    { r: "diedrich", start: t(7,50), dur: 13, code: "DEC", coffee: "Colombia Decaf, Sugarcane EA", profile: "medium", kg: 12, for: "Pine Hall Dining" },
+    { r: "loring",   start: t(8,15), dur: 15, code: "CER", coffee: "Brazil Cerrado Mineiro", profile: "medium", kg: 34, for: "Pine Hall Dining" },
+    { r: "diedrich", start: t(8,30), dur: 12, code: "KEN", coffee: "Kenya Nyeri AA", profile: "light", kg: 10, for: "Hollow Oak Coworking", note: "Leaves 52 kg green" },
+    { r: "loring",   start: t(8,45), dur: 17, code: "SUM", coffee: "Sumatra Aceh Gayo", profile: "dark", kg: 28, for: "Copper Kettle restock" },
+    { r: "loring",   start: t(9,15), dur: 15, code: "PER", coffee: "Peru Cajamarca, organic", profile: "omni", kg: 30, for: "Saltwater Hotel" },
+    { r: "diedrich", start: t(9,30), dur: 12, code: "GUJ", coffee: "Ethiopia Guji Hambela", profile: "light", kg: 12, for: "Online store · 12 oz bags" },
+    { r: "loring",   start: t(9,45), dur: 15, code: "HUI", coffee: "Colombia Huila La Plata", profile: "medium", kg: 30, for: "Fernwood Market (Dec 14)" }
+  ].map(b => ({ ...b, end: b.start + b.dur, status: NOW >= b.start + b.dur ? "done" : NOW >= b.start ? "roasting" : "queued" }));
+
+  const done = batches.filter(b => b.status === "done");
+  const live = batches.filter(b => b.status === "roasting");
+  const queued = batches.filter(b => b.status === "queued");
+  const greenTotal = batches.reduce((s, b) => s + b.kg, 0);
+  const lastEnd = Math.max(...batches.map(b => b.end));
+
+  document.getElementById("roast-meta").textContent =
+    `${batches.length} batches · ${fmtNum.format(greenTotal)} kg green · roasters clear by ${clockAP(lastEnd)}`;
+  document.getElementById("roast-chips").innerHTML =
+    `<span class="chip ok">${done.length} done</span><span class="chip live">${live.length} roasting</span><span class="chip queued">${queued.length} queued</span>`;
+
+  // timeline
+  const T0 = t(6, 0), T1 = t(10, 30), span = T1 - T0;
+  const pct = m => ((m - T0) / span) * 100;
+  let tl = `<div class="tl-axis"><div></div><div class="tl-ticks">`;
+  for (let m = T0; m <= T1; m += 60) tl += `<span style="left:${pct(m)}%">${clock(m)}</span>`;
+  tl += `<span class="tl-now-label" style="left:${pct(NOW)}%">${clock(NOW)}</span></div></div>`;
+  for (const [key, r] of Object.entries(roasters)) {
+    tl += `<div class="tl-lane"><div class="tl-label">${r.name}<small>${r.sub}</small></div><div class="tl-track">`;
+    for (let m = T0 + 60; m < T1; m += 60) tl += `<span class="tl-hour" style="left:${pct(m)}%"></span>`;
+    batches.filter(b => b.r === key).forEach(b => {
+      tl += `<span class="tl-block ${b.status}" style="left:${pct(b.start)}%;width:${(b.dur / span) * 100}%" title="${clockAP(b.start)} · ${esc(b.coffee)} · ${b.kg} kg">${b.code}</span>`;
+    });
+    tl += `<span class="now-line" style="left:calc(${pct(NOW)}% - 1px)"></span></div></div>`;
+  }
+  document.getElementById("timeline").innerHTML = tl;
+
+  const profileLabel = { light: "Light", medium: "Medium", dark: "Dark", omni: "Omni" };
+  document.getElementById("roast-body").innerHTML = batches.map(b => {
+    let status;
+    if (b.status === "done") {
+      const loss = ((1 - b.yield / b.kg) * 100).toFixed(1);
+      status = `<span class="chip ok">Done</span> <span class="t-sub num">${b.yield} kg out · ${loss}% loss</span>`;
+    } else if (b.status === "roasting") {
+      status = `<span class="chip live">Roasting</span> <span class="t-sub num">drops in ${b.end - NOW} min</span>`;
+    } else {
+      status = `<span class="t-sub">Queued</span>`;
+    }
+    return `<tr class="${b.status === "done" ? "is-done" : b.status === "roasting" ? "is-live" : ""}"${b.status === "done" ? " data-done hidden" : ""}>
+      <td data-c="time" class="t-time">${clock(b.start)}</td>
+      <td data-c="coffee"><span class="t-main">${esc(b.coffee)}</span><span class="profile ${b.profile}">${profileLabel[b.profile]}</span>
+        ${b.note ? `<div class="t-sub" style="color:var(--warn)">${esc(b.note)}</div>` : ""}
+        <div class="m-meta">${roasters[b.r].name} · ${b.kg} kg · ${esc(b.for)}</div></td>
+      <td data-c="roaster" class="t-sub" style="white-space:nowrap">${roasters[b.r].name}</td>
+      <td data-c="kg" class="right num">${b.kg} kg</td>
+      <td data-c="for" class="t-sub">${esc(b.for)}</td>
+      <td data-c="status">${status}</td>
+    </tr>`;
+  }).join("");
+  const roastBody = document.getElementById("roast-body");
+  roastBody.insertAdjacentHTML("afterbegin", `<tr class="done-toggle"><td colspan="6"><button type="button" class="link-btn" aria-expanded="false" id="done-btn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><span>Show ${done.length} finished batches</span><span class="t-sub num">${done.reduce((s, b) => s + b.kg, 0)} kg green in, ${done.reduce((s, b) => s + b.yield, 0).toFixed(1)} kg roasted out</span></button></td></tr>`);
+  document.getElementById("done-btn").addEventListener("click", e => {
+    const btn = e.currentTarget, open = btn.getAttribute("aria-expanded") !== "true";
+    btn.setAttribute("aria-expanded", open);
+    btn.querySelector("span").textContent = open ? `Hide ${done.length} finished batches` : `Show ${done.length} finished batches`;
+    roastBody.querySelectorAll("tr[data-done]").forEach(r => r.hidden = !open);
+  });
+
+  /* ---------------- Orders ---------------- */
+  const STAGES = ["Queued", "Roasting", "Packing", "Ready", "Shipped"];
+  const orders = [
+    { id: "RC-2416", cust: "Fernwood Market", city: "3 stores, Eugene OR", items: "Huila La Plata 20 kg · Cerrado Mineiro 20 kg", kg: 40, due: "Today", today: true, stage: 3, ship: "FedEx Freight", detail: "Pickup booked 2:00 PM · 2 pallets" },
+    { id: "RC-2418", cust: "Bluebird Café", city: "Portland OR", items: "Ridgeline Espresso 16 kg · Guji Hambela 8 kg", kg: 24, due: "Today", today: true, stage: 2, ship: "UPS Ground", detail: "Label printed · pickup 3:30 PM" },
+    { id: "RC-2421", cust: "Lantern Bakery", city: "Bend OR", items: "Huehuetenango 6 kg", kg: 6, due: "Today", today: true, stage: 1, ship: "Our van", detail: "Afternoon route · leaves 1:00 PM" },
+    { id: "RC-2412", cust: "Hollow Oak Coworking", city: "Salem OR", items: "Kenya Nyeri AA 10 kg · Huila La Plata 5 kg", kg: 15, due: "Today", today: true, stage: 1, hold: "On hold", ship: "UPS Ground", alert: "Invoice INV-1187 is 34 days overdue. Call before shipping." },
+    { id: "RC-2407", cust: "Tidewater Books & Café", city: "Astoria OR", items: "Ridgeline Espresso 6 kg · Decaf EA 3 kg", kg: 9, due: "Shipped Dec 8", stage: 4, transit: true, exception: true, ship: "USPS Priority", track: "9405 5036 9930 0218 4471 06", alert: "Delivery exception: suite number missing" },
+    { id: "RC-2409", cust: "Copper Kettle Diner", city: "Tacoma WA", items: "Sumatra Aceh Gayo 12 kg · Ridgeline Espresso 6 kg", kg: 18, due: "Shipped Dec 9", stage: 4, transit: true, ship: "UPS Ground", track: "1Z84A2W00344712290", detail: "In transit · arrives Sat, Dec 12" },
+    { id: "RC-2414", cust: "Grain & Gather", city: "Corvallis OR", items: "Peru Cajamarca 8 kg · Guji Hambela 4 kg", kg: 12, due: "Shipped Dec 10", stage: 4, transit: true, ship: "UPS Ground", track: "1Z84A2W00351108834", detail: "Out for delivery" },
+    { id: "RC-2420", cust: "Pine Hall Dining", city: "Westbrook University", items: "Ridgeline Espresso 40 kg · Decaf EA 15 kg", kg: 55, due: "Dec 12", stage: 1, ship: "FedEx Freight", detail: "Pickup Sat 9:00 AM" },
+    { id: "RC-2423", cust: "Saltwater Hotel", city: "Cannon Beach OR", items: "Peru Cajamarca 20 kg · Huehuetenango 12 kg", kg: 32, due: "Dec 14", stage: 0, ship: "UPS Ground", detail: "Roasting today and Mon" },
+    { id: "RC-2422", cust: "Little Fig Café", city: "Portland OR", items: "Guji Hambela 5 kg · Decaf EA 3 kg", kg: 8, due: "Dec 15", stage: 0, ship: "Our van", detail: "Tuesday route" },
+    { id: "RC-2424", cust: "Summit Climbing Gym", city: "Bend OR", items: "Ridgeline Espresso 5 kg", kg: 5, due: "Dec 16", stage: 0, ship: "UPS Ground", detail: "Not scheduled yet" }
+  ];
+  const filters = [
+    { key: "all", label: "All", test: () => true },
+    { key: "today", label: "Ships today", test: o => o.today && !o.hold },
+    { key: "attention", label: "Needs attention", test: o => o.hold || o.exception },
+    { key: "transit", label: "In transit", test: o => o.transit }
+  ];
+  let activeFilter = "all";
+  const shipsToday = orders.filter(filters[1].test);
+  const attention = orders.filter(filters[2].test);
+  const openKg = orders.filter(o => !o.transit).reduce((s, o) => s + o.kg, 0);
+  document.getElementById("orders-meta").textContent =
+    `${orders.length} open · ${openKg} kg still to roast or pack · ${shipsToday.length} ship today`;
+
+  const filterEl = document.getElementById("order-filter");
+  filterEl.innerHTML = filters.map(f =>
+    `<button type="button" data-filter="${f.key}" aria-pressed="${f.key === activeFilter}">${f.label}<span class="count">${orders.filter(f.test).length}</span></button>`
+  ).join("");
+  filterEl.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    activeFilter = b.dataset.filter;
+    filterEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    renderOrders();
+  });
+
+  function renderOrders() {
+    const f = filters.find(x => x.key === activeFilter);
+    const list = orders.filter(f.test);
+    const body = document.getElementById("order-body");
+    if (!list.length) { body.innerHTML = `<tr><td colspan="5" class="empty">Nothing here this morning.</td></tr>`; return; }
+    body.innerHTML = list.map(o => {
+      const kind = o.hold || o.exception ? "hold" : o.transit ? "transit" : "";
+      const label = o.hold ? o.hold : o.exception ? "Exception" : o.transit ? (o.detail && o.detail.startsWith("Out") ? "Out for delivery" : "In transit") : STAGES[o.stage];
+      const steps = STAGES.map((_, i) => `<i class="${i <= o.stage ? "on" : ""}"></i>`).join("");
+      const shipBits = [];
+      shipBits.push(`<div class="ship-line"><b style="font-weight:600">${esc(o.ship)}</b>${o.track ? ` <span class="track">${esc(o.track)}</span>` : ""}</div>`);
+      if (o.alert) shipBits.push(`<div class="t-sub alert-text">${esc(o.alert)}</div>`);
+      else if (o.detail) shipBits.push(`<div class="t-sub">${esc(o.detail)}</div>`);
+      return `<tr>
+        <td data-c="cust"><div><span class="t-main">${esc(o.cust)}</span> <span class="t-sub mono" style="font-size:11.5px">${o.id}</span></div><div class="t-sub">${esc(o.items)}</div></td>
+        <td data-c="kg" class="right num">${o.kg} kg</td>
+        <td data-c="due" style="white-space:nowrap" class="${o.today ? "due-today" : "t-sub"}">${esc(o.due)}</td>
+        <td data-c="stage"><div class="steps ${kind}" role="img" aria-label="Stage ${o.stage + 1} of 5: ${label}">${steps}</div><span class="stage ${kind}">${esc(label)}</span></td>
+        <td data-c="ship">${shipBits.join("")}</td>
+      </tr>`;
+    }).join("");
+  }
+  renderOrders();
+
+  /* ---------------- Inventory ---------------- */
+  const inventory = [
+    { origin: "Brazil Cerrado Mineiro", detail: "Natural · Yellow Bourbon", kg: 1140, reorder: 600, weekly: 210 },
+    { origin: "Colombia Huila La Plata", detail: "Washed · Caturra, Castillo", kg: 820, reorder: 500, weekly: 140 },
+    { origin: "Peru Cajamarca", detail: "Washed · organic co-op", kg: 690, reorder: 300, weekly: 50 },
+    { origin: "Guatemala Huehuetenango", detail: "Washed · Bourbon, Typica", kg: 540, reorder: 300, weekly: 85 },
+    { origin: "Sumatra Aceh Gayo", detail: "Wet-hulled", kg: 420, reorder: 300, weekly: 60 },
+    { origin: "Ethiopia Guji Hambela", detail: "Natural · heirloom", kg: 310, reorder: 350, weekly: 70, note: "Below reorder point · no PO yet" },
+    { origin: "Colombia Decaf", detail: "Sugarcane EA", kg: 140, reorder: 200, weekly: 55, note: "PO G-1142 · 276 kg arriving Dec 18" },
+    { origin: "Kenya Nyeri AA", detail: "Washed · SL28, SL34", kg: 62, reorder: 180, weekly: 40, note: "Next lot (Gakuyu-ini) lands Jan 8" }
+  ].map(i => {
+    const days = Math.round(i.kg / (i.weekly / 7));
+    const level = i.kg < i.reorder * 0.5 ? "critical" : i.kg < i.reorder ? "low" : "ok";
+    return { ...i, days, level };
+  });
+  const totalKg = inventory.reduce((s, i) => s + i.kg, 0);
+  const lows = inventory.filter(i => i.level !== "ok");
+  const maxKg = 1200;
+  document.getElementById("inv-meta").textContent = `${fmtNum.format(totalKg)} kg across ${inventory.length} origins · ${lows.length} below reorder point`;
+
+  const crit = inventory.find(i => i.level === "critical");
+  if (crit) {
+    document.getElementById("inv-alert").innerHTML = `<div class="inv-alert" role="note">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18h.01"/></svg>
+      <div><b>${crit.origin}: ${crit.kg} kg left, about ${crit.days} days.</b> Today's 10 kg batch leaves ${crit.kg - 10} kg; the next lot doesn't land until Jan 8. Consider pausing it on the online store.</div>
+    </div>`;
+  }
+
+  let invSort = "cover";
+  function renderInventory() {
+    const list = [...inventory].sort((a, b) => invSort === "cover" ? a.days - b.days : b.kg - a.kg);
+    document.getElementById("inv-list").innerHTML = list.map(i => {
+      const chip = i.level === "critical" ? `<span class="chip bad">Critical</span>` : i.level === "low" ? `<span class="chip warn">Low</span>` : "";
+      return `<li class="inv-row ${i.level}">
+        <div style="min-width:0">
+          <div class="inv-name">${esc(i.origin)}${chip}</div>
+          <div class="inv-note">${esc(i.note || i.detail)}</div>
+        </div>
+        <div class="inv-bar" role="img" aria-label="${i.kg} kg on hand, reorder at ${i.reorder} kg">
+          <div class="fill" style="width:${Math.min(100, (i.kg / maxKg) * 100)}%"></div>
+          <div class="reorder" style="left:calc(${(i.reorder / maxKg) * 100}% - 1px)"></div>
+        </div>
+        <div class="inv-kg"><b>${fmtNum.format(i.kg)} kg</b><span>${i.days} days</span></div>
+      </li>`;
+    }).join("");
+  }
+  const sortEl = document.getElementById("inv-sort");
+  sortEl.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    invSort = b.dataset.sort;
+    sortEl.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    renderInventory();
+  });
+  renderInventory();
+
+  /* ---------------- Revenue ---------------- */
+  const daily = [5820, 4960, 6410, 7130, 1240, 880, 5390, 6020, 4710, 6640, 1180]; // Dec 1–11, 2026
+  const TARGET = 118000, DAYS = 31, TODAY = 11;
+  // Dec 2025 daily (Dec 1, 2025 was a Monday)
+  const ly = [];
+  for (let d = 1; d <= DAYS; d++) {
+    const dow = (d - 1) % 7; // 0 = Mon
+    let v = dow >= 5 ? 950 : [4300, 4700, 4900, 5200, 4600][dow];
+    if (d >= 22 && d <= 23) v *= 1.25;
+    if (d === 24) v *= 0.55;
+    if (d === 25) v = 0;
+    if (d === 26) v *= 0.4;
+    if (d >= 28) v *= 0.8;
+    ly.push(v);
+  }
+  const lyRaw11 = ly.slice(0, TODAY).reduce((a, b) => a + b, 0);
+  const lyScale = 44150 / lyRaw11;
+  for (let i = 0; i < DAYS; i++) ly[i] = Math.round(ly[i] * lyScale);
+  const cum = arr => arr.reduce((acc, v) => (acc.push((acc.at(-1) || 0) + v), acc), []);
+  const cumNow = cum(daily), cumLy = cum(ly);
+  const mtd = cumNow.at(-1), lyAtPoint = cumLy[TODAY - 1];
+  const delta = (mtd / lyAtPoint - 1) * 100;
+  const pctTarget = mtd / TARGET * 100;
+  const elapsed = (TODAY - 1 + 8 / 24) / DAYS * 100;
+
+  document.getElementById("rev-total").textContent = fmtUSD.format(mtd);
+  document.getElementById("rev-delta").innerHTML = `<b>+${delta.toFixed(1)}%</b> vs Dec 2025 at this point (${fmtUSD.format(lyAtPoint)})`;
+  document.getElementById("rev-pace").innerHTML =
+    `<div><span class="num">${Math.round(pctTarget)}%</span> of ${fmtUSD.format(TARGET)} target</div>
+     <div class="pace-bar" role="img" aria-label="${Math.round(pctTarget)}% of target reached, ${Math.round(elapsed)}% of month elapsed"><div class="fill" style="width:${pctTarget}%"></div><div class="mark" style="left:${elapsed}%"></div></div>
+     <div style="margin-top:6px;font-size:12px">${Math.round(elapsed)}% of month gone · ahead of pace</div>`;
+
+  // chart
+  const narrow = window.matchMedia("(max-width: 760px)").matches;
+  const W = narrow ? 360 : 520, H = narrow ? 200 : 190, PL = 40, PR = 8, PT = 10, PB = 22;
+  const maxY = 120000;
+  const x = d => PL + ((d - 1) / (DAYS - 1)) * (W - PL - PR);
+  const y = v => PT + (1 - v / maxY) * (H - PT - PB);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Cumulative December revenue: ${fmtUSD.format(mtd)} through Dec 11, ahead of the pace line to the ${fmtUSD.format(TARGET)} target and above December 2025.">`;
+  for (let v = 0; v <= maxY; v += 30000) {
+    svg += `<line class="gridline" x1="${PL}" x2="${W - PR}" y1="${y(v)}" y2="${y(v)}"/>`;
+    svg += `<text class="axis-label" x="${PL - 6}" y="${y(v) + 3.5}" text-anchor="end">${v ? "$" + v / 1000 + "k" : "0"}</text>`;
+  }
+  (narrow ? [1, 11, 21, 31] : [1, 8, 15, 22, 29]).forEach(d => svg += `<text class="axis-label" x="${x(d)}" y="${H - 5}" text-anchor="${d === DAYS ? "end" : d === 1 ? "start" : "middle"}">Dec ${d}</text>`);
+  svg += `<line x1="${x(1)}" y1="${y(TARGET / DAYS)}" x2="${x(DAYS)}" y2="${y(TARGET)}" stroke="#231a15" stroke-width="1.25" stroke-dasharray="4 4" opacity="0.7"/>`;
+  svg += `<text class="axis-label" x="${x(DAYS) - 2}" y="${y(TARGET) - 5}" text-anchor="end" style="fill:var(--ink-2)">Target $118k</text>`;
+  const path = (arr, n) => arr.slice(0, n).map((v, i) => `${i ? "L" : "M"}${x(i + 1).toFixed(1)},${y(v).toFixed(1)}`).join("");
+  svg += `<path d="${path(cumLy, DAYS)}" fill="none" stroke="#c9bcae" stroke-width="1.75" stroke-linejoin="round"/>`;
+  svg += `<path d="${path(cumNow, TODAY)}L${x(TODAY)},${y(0)}L${x(1)},${y(0)}Z" fill="var(--ember)" opacity="0.09"/>`;
+  svg += `<path d="${path(cumNow, TODAY)}" fill="none" stroke="var(--ember)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  svg += `<circle cx="${x(TODAY)}" cy="${y(mtd)}" r="4" fill="var(--ember)" stroke="#fffdfa" stroke-width="2"/>`;
+  svg += `<line id="hover-line" x1="0" x2="0" y1="${PT}" y2="${H - PB}" stroke="#231a15" stroke-width="1" opacity="0"/>`;
+  svg += `<circle id="hover-dot" r="3.5" fill="#231a15" opacity="0"/>`;
+  const step = (W - PL - PR) / (DAYS - 1);
+  for (let d = 1; d <= DAYS; d++) svg += `<rect data-d="${d}" x="${x(d) - step / 2}" y="${PT}" width="${step}" height="${H - PT - PB}" fill="transparent"/>`;
+  svg += `</svg>`;
+  const chartEl = document.getElementById("chart");
+  chartEl.insertAdjacentHTML("beforeend", svg);
+  const tip = document.getElementById("tooltip");
+  const svgEl = chartEl.querySelector("svg");
+  const hl = svgEl.querySelector("#hover-line"), hd = svgEl.querySelector("#hover-dot");
+  const dow = ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"];
+  function showDay(d) {
+    const scale = svgEl.getBoundingClientRect().width / W;
+    hl.setAttribute("x1", x(d)); hl.setAttribute("x2", x(d)); hl.setAttribute("opacity", 0.25);
+    let html, yv;
+    if (d <= TODAY) {
+      yv = cumNow[d - 1];
+      html = `<div><b>${dow[(d - 1) % 7]}, Dec ${d}${d === TODAY ? " (so far)" : ""}</b></div><div><span>Day</span> <span class="num">${fmtUSD.format(daily[d - 1])}</span></div><div><span>Month to date</span> <span class="num">${fmtUSD.format(yv)}</span></div><div><span>Dec 2025</span> <span class="num">${fmtUSD.format(cumLy[d - 1])}</span></div>`;
+    } else {
+      yv = cumLy[d - 1];
+      html = `<div><b>Dec ${d}</b></div><div><span>Dec 2025 to date</span> <span class="num">${fmtUSD.format(yv)}</span></div><div><span>Pace to target</span> <span class="num">${fmtUSD.format(Math.round(TARGET / DAYS * d))}</span></div>`;
+    }
+    hd.setAttribute("cx", x(d)); hd.setAttribute("cy", y(yv)); hd.setAttribute("opacity", 1);
+    tip.innerHTML = html;
+    const left = Math.min(Math.max(x(d) * scale + 6, 80), chartEl.clientWidth - 80);
+    tip.style.left = left + "px";
+    tip.style.top = (y(yv) * scale - 6) + "px";
+    tip.classList.add("show");
+  }
+  function hide() { tip.classList.remove("show"); hl.setAttribute("opacity", 0); hd.setAttribute("opacity", 0); }
+  svgEl.addEventListener("pointermove", e => { const r = e.target.closest("rect[data-d]"); if (r) showDay(+r.dataset.d); });
+  svgEl.addEventListener("pointerleave", hide);
+
+  const channels = [
+    { name: "Wholesale", v: 39240, c: "#231a15" },
+    { name: "Online store", v: 6860, c: "#b8470f" },
+    { name: "Subscriptions", v: 4280, c: "#d6b89a" }
+  ];
+  document.getElementById("channel-bar").innerHTML = channels.map(c => `<div style="flex:${c.v};background:${c.c}"></div>`).join("");
+  document.getElementById("channel-list").innerHTML = channels.map(c =>
+    `<div><i style="background:${c.c}"></i>${c.name}<b>${fmtUSD.format(c.v)}</b></div>`).join("");
+
+  /* ---------------- Summary line ---------------- */
+  const rl = live[0];
+  document.getElementById("summary").innerHTML =
+    `${rl ? `<strong>${esc(rl.coffee)}</strong> is in the Loring now. ` : ""}` +
+    `<strong>${shipsToday.length} orders</strong> go out today, ` +
+    `<span class="flag">${attention.length} need a call</span>, and ` +
+    `<strong>${lows.length} green coffees</strong> are below reorder point.`;
+})();
+</script>
+</body>
+</html>

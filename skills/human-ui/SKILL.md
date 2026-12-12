@@ -36,8 +36,11 @@ overcorrected. Put the character back.
 3. **Render and look again.** Compare the result with the direction you chose.
    It should be the same page with less noise.
 
-In an existing product, its design system and conventions win. Inspect the
-repository, components and screenshots before changing anything.
+**Working on a page that already exists?** Edit it in place. Keep every
+typeface, color, chart, image, section and line of copy that is not a tell. The
+result should read as a short diff, not a rewrite. In an existing product, its
+design system and conventions win; inspect the repository, components and
+screenshots before changing anything.
 
 ## Tells to fix
 
@@ -80,7 +83,10 @@ repository, components and screenshots before changing anything.
 - **Emoji in product chrome:** headings, navigation, buttons, status labels.
 - **Improvised icons:** ASCII arrows or symbols standing in for icons, mixed
   icon styles, home-drawn versions of real brand logos. Use one maintained
-  icon set. Text arrows inside a sentence or link are fine.
+  icon set, and a maintained brand set such as Simple Icons for real logos.
+  Never downgrade a logo or icon to initials or a blank tile; if you cannot
+  load a real asset, keep what is there. Text arrows inside a sentence or link
+  are fine.
 - **An icon on every label** when the text is already clear.
 
 ### Copy
@@ -102,7 +108,10 @@ into a plain description of the product category.
 Removing tells must not:
 
 - move a warm, dark or colorful palette toward white and gray;
-- swap a characterful typeface for a neutral system sans;
+- change a typeface at all, unless it is monospace worn as a costume; a serif,
+  script or display face that sets the tone stays;
+- remove or simplify a chart, graph, illustration or product visual that
+  shows real information, even when it is elaborate;
 - flatten an interesting composition into stacked, equal sections;
 - remove imagery, illustration or a product visual that shows what the thing
   does;

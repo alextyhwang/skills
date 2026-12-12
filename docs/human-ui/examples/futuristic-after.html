@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerly | Bookkeeping that runs itself, for freelancers</title>
+<meta name="description" content="Ledgerly reads every transaction, sorts it, sets tax aside and chases unpaid invoices, so freelancers can get back to paid work.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #06080b;
+    --bg-2: #0a0d12;
+    --surface: #0e1218;
+    --surface-2: #131821;
+    --line: rgba(255,255,255,.07);
+    --line-2: rgba(255,255,255,.12);
+    --text: #eef1f4;
+    --muted: #8b95a3;
+    --dim: #5b6573;
+    --accent: #c8f53b;
+    --accent-ink: #0b0f02;
+    --accent-soft: rgba(200,245,59,.12);
+    --teal: #5fe3cf;
+    --red: #ff7a6b;
+    --radius: 18px;
+    --ease: cubic-bezier(.2,.7,.1,1);
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Geist", system-ui, -apple-system, Segoe UI, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  img, svg { display: block; }
+  .wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
+  .num { font-variant-numeric: tabular-nums; }
+  .serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 8px; }
+
+  /* ---------- Background field ---------- */
+  .field {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 78% -8%, rgba(200,245,59,.10), transparent 60%),
+      radial-gradient(700px 500px at 0% 20%, rgba(95,227,207,.07), transparent 60%),
+      var(--bg);
+  }
+  .field::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+    opacity: .55;
+  }
+  .field::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.5'/></svg>");
+    opacity: .05; mix-blend-mode: overlay;
+  }
+
+  /* ---------- Nav ---------- */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    background: rgba(6,8,11,.62);
+    border-bottom: 1px solid transparent;
+    transition: border-color .3s var(--ease);
+  }
+  .nav.scrolled { border-bottom-color: var(--line); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.02em; font-size: 18px; }
+  .logo-mark {
+    width: 28px; height: 28px; border-radius: 8px; position: relative;
+    background: linear-gradient(145deg, var(--accent), #8fd11a);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.15) inset, 0 6px 20px -6px rgba(200,245,59,.6);
+    display: grid; place-items: center;
+  }
+  .nav-links { display: flex; gap: 32px; font-size: 14px; color: var(--muted); }
+  .nav-links a { transition: color .2s; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { display: flex; gap: 10px; align-items: center; }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    height: 44px; padding: 0 20px; border-radius: 999px;
+    font: 500 15px/1 "Geist", sans-serif; letter-spacing: -.01em;
+    border: 1px solid var(--line-2); background: rgba(255,255,255,.03); color: var(--text);
+    cursor: pointer; transition: transform .2s var(--ease), background .2s, border-color .2s, box-shadow .3s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.2); }
+  .btn:active { transform: scale(.98); }
+  .btn-sm { height: 36px; padding: 0 16px; font-size: 14px; }
+  .btn-primary {
+    background: var(--accent); color: var(--accent-ink); border-color: transparent; font-weight: 600;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.25) inset, 0 10px 30px -10px rgba(200,245,59,.7);
+  }
+  .btn-primary:hover { background: #d6ff52; box-shadow: 0 0 0 1px rgba(255,255,255,.3) inset, 0 14px 40px -10px rgba(200,245,59,.85); }
+  .btn .arrow { transition: transform .25s var(--ease); }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  /* ---------- Hero ---------- */
+  .hero { padding: 88px 0 40px; position: relative; }
+  .hero-grid { display: grid; grid-template-columns: 1fr 1.08fr; gap: 56px; align-items: center; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 6px 14px 6px 6px; border-radius: 999px;
+    border: 1px solid var(--line-2); background: rgba(255,255,255,.03);
+    font-size: 13px; color: var(--muted);
+  }
+  .pill b { font-weight: 500; color: var(--accent-ink); background: var(--accent); padding: 3px 9px; border-radius: 999px; font-size: 12px; }
+  h1 {
+    font-size: clamp(44px, 6.2vw, 80px); line-height: .98; letter-spacing: -.045em;
+    font-weight: 600; margin: 24px 0 22px;
+  }
+  h1 .serif { font-size: 1.06em; color: var(--accent); letter-spacing: -.02em; }
+  .lede { font-size: 19px; color: var(--muted); max-width: 30em; margin: 0 0 34px; }
+  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+  .hero-actions .btn { height: 52px; padding: 0 26px; font-size: 16px; }
+  .fine { margin-top: 22px; font-size: 13px; color: var(--dim); display: flex; gap: 18px; flex-wrap: wrap; }
+  .fine span { display: inline-flex; align-items: center; gap: 7px; }
+  .fine svg { color: var(--accent); }
+
+  /* Dashboard mock */
+  .stage { position: relative; perspective: 1600px; }
+  .stage::before {
+    content: ""; position: absolute; inset: 10% 6% -4%; border-radius: 40px;
+    background: radial-gradient(closest-side, rgba(200,245,59,.22), transparent);
+    filter: blur(40px); z-index: -1;
+  }
+  .dash {
+    border-radius: 22px; padding: 1px;
+    background: linear-gradient(160deg, rgba(255,255,255,.22), rgba(255,255,255,.04) 40%, rgba(200,245,59,.25));
+    transform: rotateY(-9deg) rotateX(5deg);
+    transform-style: preserve-3d;
+    box-shadow: 0 50px 120px -30px rgba(0,0,0,.8);
+  }
+  .dash-inner { border-radius: 21px; background: linear-gradient(180deg, #10151c, #0a0e13); overflow: hidden; }
+  .dash-top { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #2a313b; }
+  .dash-top .title { margin-left: 10px; font-size: 12px; color: var(--dim); }
+
+  .dash-body { display: grid; grid-template-columns: 1.5fr 1fr; }
+  .dash-main { padding: 22px; border-right: 1px solid var(--line); }
+  .label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--dim); }
+  .balance { font-size: 40px; font-weight: 500; letter-spacing: -.04em; margin: 6px 0 2px; }
+  .balance .cents { color: var(--dim); }
+  .delta { font-size: 12px; color: var(--accent); display: inline-flex; gap: 6px; align-items: center; }
+  .chart { margin-top: 18px; height: 132px; position: relative; }
+  .chart svg { width: 100%; height: 100%; overflow: visible; }
+  .chart .line { stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 2.4s .4s var(--ease) forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  .chart-x { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-top: 8px; }
+
+  .dash-side { padding: 22px 18px; display: flex; flex-direction: column; gap: 18px; }
+  .ring-wrap { display: flex; align-items: center; gap: 14px; }
+  .ring { width: 74px; height: 74px; position: relative; flex: none; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring .val { position: absolute; inset: 0; display: grid; place-items: center; font-size: 15px; font-weight: 500; }
+  .ring-progress { stroke-dasharray: 201; stroke-dashoffset: 201; animation: ring 2s .8s var(--ease) forwards; }
+  @keyframes ring { to { stroke-dashoffset: 54; } }
+  .side-stat b { display: block; font-size: 18px; font-weight: 500; letter-spacing: -.02em; }
+  .side-stat span { font-size: 12px; color: var(--muted); }
+  .mini-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: rgba(255,255,255,.015); }
+  .mini-card .row { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .bar { height: 5px; border-radius: 4px; background: rgba(255,255,255,.06); margin-top: 9px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, var(--teal), var(--accent)); animation: fill 1.6s 1s var(--ease) forwards; }
+  @keyframes fill { to { width: var(--w); } }
+
+  .feed { border-top: 1px solid var(--line); padding: 8px 10px 10px; height: 196px; overflow: hidden; position: relative; }
+  .feed::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; background: linear-gradient(transparent, #0a0e13); pointer-events: none; }
+  .tx {
+    display: grid; grid-template-columns: 32px 1fr auto; gap: 12px; align-items: center;
+    padding: 9px 10px; border-radius: 10px; font-size: 13px;
+  }
+  .tx:first-child { background: rgba(200,245,59,.05); }
+  .tx-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); font-size: 11px; font-weight: 500; color: var(--muted); }
+  .tx-name { font-weight: 500; }
+  .tx-meta { display: flex; gap: 6px; align-items: center; margin-top: 2px; }
+  .chip { font-size: 10.5px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+  .chip.ok { color: var(--accent); border-color: rgba(200,245,59,.3); background: var(--accent-soft); }
+  .chip.scan { color: var(--teal); border-color: rgba(95,227,207,.3); }
+  .tx-amt { font-family: var(--mono); font-size: 13px; }
+  .tx-amt.in { color: var(--accent); }
+
+  .float {
+    position: absolute; border-radius: 14px; padding: 12px 14px;
+    background: rgba(16,21,28,.82); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--line-2); box-shadow: 0 20px 50px -20px rgba(0,0,0,.8);
+    font-size: 12.5px; display: flex; gap: 10px; align-items: center;
+  }
+  .float .fi { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+  .float b { display: block; font-weight: 500; }
+  .float span { color: var(--muted); font-size: 11.5px; }
+  .float-a { left: -38px; bottom: 54px; }
+  .float-b { right: -22px; top: -26px; }
+
+  /* ---------- Logos ---------- */
+  .trust { padding: 56px 0 24px; }
+  .trust p { text-align: center; font-size: 13px; color: var(--dim); margin: 0 0 24px; letter-spacing: .02em; }
+  .logos { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 40px; }
+  .logos span { font-size: 19px; font-weight: 600; color: #4a535f; letter-spacing: -.02em; white-space: nowrap; display: inline-flex; align-items: center; gap: 9px; }
+  .logos span i { width: 16px; height: 16px; border-radius: 4px; border: 2px solid currentColor; display: inline-block; }
+  .logos span:nth-child(3n) i { border-radius: 50%; }
+  .logos span:nth-child(3n+1) i { transform: rotate(45deg); border-radius: 2px; }
+
+  /* ---------- Sections ---------- */
+  section { position: relative; }
+  .sec { padding: 120px 0; }
+  h2 { font-size: clamp(34px, 4.4vw, 56px); line-height: 1.02; letter-spacing: -.04em; font-weight: 600; margin: 0 0 18px; max-width: 16em; }
+  h2 .serif { color: var(--accent); }
+  .sec-head p { color: var(--muted); font-size: 18px; max-width: 34em; margin: 0; }
+  .sec-head { margin-bottom: 56px; }
+  .sec-head.center { text-align: center; }
+  .sec-head.center h2, .sec-head.center p { margin-inline: auto; }
+
+  /* Bento */
+  .bento { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; }
+  .card {
+    position: relative; border-radius: var(--radius); padding: 28px;
+    background: linear-gradient(180deg, var(--surface), var(--bg-2));
+    border: 1px solid var(--line); overflow: hidden; isolation: isolate;
+    transition: border-color .3s;
+  }
+  .card:hover { border-color: var(--line-2); }
+  .card h3 { font-size: 21px; letter-spacing: -.025em; font-weight: 600; margin: 0 0 8px; }
+  .card p { color: var(--muted); margin: 0; font-size: 15px; max-width: 30em; }
+  .c-4 { grid-column: span 4; } .c-2 { grid-column: span 2; } .c-3 { grid-column: span 3; }
+
+  .sorter { margin-top: 28px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: center; }
+  .raw, .clean { border-radius: 12px; border: 1px solid var(--line); padding: 14px 16px; font-size: 13px; background: rgba(0,0,0,.25); min-height: 136px; }
+  .raw div { font-family: var(--mono); color: var(--dim); padding: 5px 0; border-bottom: 1px dashed var(--line); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .raw div:last-child, .clean div:last-child { border: 0; }
+  .clean div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+  .clean div span:first-child { font-weight: 500; }
+  .engine { width: 56px; height: 56px; border-radius: 50%; position: relative; display: grid; place-items: center; color: var(--accent); }
+  .engine::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 1px dashed rgba(200,245,59,.45); }
+  .engine::after { content: ""; position: absolute; inset: 8px; border-radius: 50%; background: var(--accent-soft); }
+  .engine svg { position: relative; z-index: 1; }
+
+  .vault { margin-top: 26px; }
+  .vault-amt { font-size: 44px; font-weight: 500; letter-spacing: -.04em; }
+  .vault-amt small { font-size: 15px; color: var(--muted); letter-spacing: 0; margin-left: 6px; }
+  .quarters { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 16px; }
+  .quarters div { border-radius: 8px; padding: 9px 8px; font-size: 11px; color: var(--dim); border: 1px solid var(--line); text-align: center; }
+  .quarters .done { color: var(--accent-ink); background: var(--accent); border-color: transparent; font-weight: 600; }
+  .quarters .now { color: var(--accent); border-color: rgba(200,245,59,.4); background: var(--accent-soft); }
+
+  .timeline { margin-top: 26px; display: flex; flex-direction: column; gap: 0; }
+  .tl { display: grid; grid-template-columns: 18px 1fr auto; gap: 12px; align-items: start; font-size: 13px; padding-bottom: 14px; position: relative; }
+  .tl::before { content: ""; position: absolute; left: 8px; top: 16px; bottom: 0; width: 1px; background: var(--line-2); }
+  .tl:last-child::before { display: none; }
+  .tl i { width: 17px; height: 17px; border-radius: 50%; border: 1px solid var(--line-2); background: var(--bg); margin-top: 1px; position: relative; z-index: 1; }
+  .tl.ok i { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 14px rgba(200,245,59,.5); }
+  .tl span { color: var(--muted); }
+  .tl b { font-weight: 500; color: var(--text); display: block; }
+  .tl .when { font-size: 11px; color: var(--dim); font-variant-numeric: tabular-nums; }
+
+  .receipt { margin-top: 24px; display: flex; gap: 14px; align-items: stretch; }
+  .paper { flex: none; width: 104px; border-radius: 8px; background: #e9ecdf; color: #222; padding: 10px; font-family: var(--mono); font-size: 8.5px; line-height: 1.6; position: relative; overflow: hidden; transform: rotate(-3deg); }
+  .extract { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+  .extract div { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--line); padding: 4px 0; color: var(--muted); }
+  .extract div b { color: var(--text); font-weight: 500; font-variant-numeric: tabular-nums; }
+
+  .fx { margin-top: 24px; display: flex; flex-direction: column; gap: 8px; }
+  .fx div { display: flex; justify-content: space-between; align-items: center; font-size: 13px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,.02); border: 1px solid var(--line); }
+  .fx b { font-family: var(--mono); font-weight: 500; }
+  .fx span { color: var(--muted); }
+
+  .export { margin-top: 24px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .export span { font-size: 13px; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line-2); color: var(--muted); }
+  .export span.hl { color: var(--accent); border-color: rgba(200,245,59,.35); background: var(--accent-soft); }
+
+  /* Steps */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: rgba(255,255,255,.012); }
+  .step { padding: 36px 32px 40px; border-right: 1px solid var(--line); position: relative; }
+  .step:last-child { border-right: 0; }
+  .step-n { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  .step-n::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, rgba(200,245,59,.4), transparent); }
+  .step h3 { font-size: 24px; letter-spacing: -.03em; margin: 26px 0 10px; font-weight: 600; }
+  .step p { color: var(--muted); margin: 0; font-size: 15px; }
+  .step .time { margin-top: 24px; font-size: 13px; color: var(--dim); }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 80px; }
+  .stat { padding: 28px 0 0; border-top: 1px solid var(--line-2); }
+  .stat b { display: block; font-size: clamp(40px, 4.6vw, 60px); font-weight: 500; letter-spacing: -.05em; line-height: 1; }
+  .stat b em { font-style: normal; color: var(--accent); }
+  .stat span { display: block; margin-top: 12px; color: var(--muted); font-size: 14px; max-width: 16em; }
+
+  /* Quote */
+  .quote { border-radius: 28px; padding: 72px 64px; position: relative; overflow: hidden; border: 1px solid var(--line); background: radial-gradient(600px 300px at 90% 0%, rgba(200,245,59,.1), transparent 60%), var(--surface); }
+  .quote blockquote { margin: 0; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.18; letter-spacing: -.03em; font-weight: 500; max-width: 24em; }
+  .quote blockquote .serif { color: var(--accent); }
+  .who { margin-top: 40px; display: flex; align-items: center; gap: 14px; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: conic-gradient(from 200deg, var(--accent), var(--teal), #2a6b5f, var(--accent)); display: grid; place-items: center; font-weight: 600; color: var(--accent-ink); }
+  .who b { display: block; font-weight: 500; }
+  .who span { color: var(--muted); font-size: 14px; }
+  .quote-mark { position: absolute; right: 48px; bottom: -40px; font-size: 300px; line-height: 1; color: rgba(255,255,255,.03); font-family: "Instrument Serif", serif; pointer-events: none; }
+
+  /* Pricing */
+  .toggle { display: inline-flex; padding: 4px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.02); margin-top: 28px; position: relative; }
+  .toggle button { position: relative; z-index: 1; border: 0; background: none; color: var(--muted); font: 500 14px "Geist", sans-serif; height: 36px; padding: 0 18px; border-radius: 999px; cursor: pointer; transition: color .25s; }
+  .toggle button[aria-pressed="true"] { color: var(--accent-ink); }
+  .toggle .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px; background: var(--accent); transition: transform .35s var(--ease), width .35s var(--ease); }
+  .toggle .save { font-size: 11px; color: var(--accent); margin-left: 6px; }
+  .toggle button[aria-pressed="true"] .save { color: var(--accent-ink); opacity: .7; }
+
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+  .plan { border-radius: 22px; padding: 32px; border: 1px solid var(--line); background: linear-gradient(180deg, var(--surface), var(--bg-2)); display: flex; flex-direction: column; position: relative; }
+  .plan.featured { border-color: rgba(200,245,59,.4); background: radial-gradient(400px 200px at 50% 0%, rgba(200,245,59,.12), transparent 70%), linear-gradient(180deg, #121812, var(--bg-2)); box-shadow: 0 30px 80px -40px rgba(200,245,59,.35); }
+  .plan .tag { position: absolute; top: 24px; right: 24px; font-size: 12px; font-weight: 600; color: var(--accent-ink); background: var(--accent); padding: 4px 10px; border-radius: 999px; }
+  .plan h3 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.02em; }
+  .plan .for { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .price { margin: 28px 0 24px; display: flex; align-items: baseline; gap: 6px; }
+  .price b { font-size: 52px; font-weight: 500; letter-spacing: -.05em; line-height: 1; }
+  .price span { color: var(--muted); font-size: 14px; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 32px; display: flex; flex-direction: column; gap: 12px; font-size: 14.5px; color: #c5ccd5; flex: 1; }
+  .plan li { display: flex; gap: 10px; align-items: flex-start; }
+  .plan li svg { flex: none; margin-top: 3px; color: var(--accent); }
+  .plan .btn { width: 100%; }
+
+  /* CTA */
+  .cta { text-align: center; padding: 140px 0 120px; position: relative; overflow: hidden; }
+  .cta::before { content: ""; position: absolute; left: 50%; top: 55%; width: 900px; height: 900px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(200,245,59,.16), transparent); z-index: -1; }
+  .cta h2 { font-size: clamp(42px, 6vw, 84px); margin: 0 auto 22px; max-width: 12em; }
+  .cta p { color: var(--muted); font-size: 18px; margin: 0 auto 36px; max-width: 30em; }
+  .signup { display: flex; gap: 8px; max-width: 460px; margin: 0 auto; padding: 6px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(10,13,18,.8); backdrop-filter: blur(10px); }
+  .signup input { flex: 1; min-width: 0; background: none; border: 0; color: var(--text); font: 400 15px "Geist", sans-serif; padding: 0 18px; outline: none; }
+  .signup input::placeholder { color: var(--dim); }
+  .signup:focus-within { border-color: rgba(200,245,59,.5); box-shadow: 0 0 0 4px rgba(200,245,59,.1); }
+  .form-note { margin-top: 14px; font-size: 13px; color: var(--dim); min-height: 20px; }
+  .form-note.ok { color: var(--accent); }
+
+  /* Footer */
+  footer { border-top: 1px solid var(--line); padding: 64px 0 40px; }
+  .foot { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 40px; }
+  .foot p { color: var(--muted); font-size: 14px; max-width: 22em; margin: 16px 0 0; }
+  .foot h4 { font-size: 13px; font-weight: 500; margin: 0 0 16px; color: var(--text); }
+  .foot ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--muted); }
+  .foot ul a:hover { color: var(--text); }
+  .foot-bottom { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--line); display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); flex-wrap: wrap; gap: 12px; }
+
+  /* Responsive */
+  @media (max-width: 1040px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 72px; }
+    .dash { transform: none; }
+    .float-a { left: -8px; } .float-b { right: -8px; }
+    .c-4, .c-2, .c-3 { grid-column: span 6; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .plans { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; }
+    .foot { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 760px) {
+    .nav-links { display: none; }
+    .nav-cta .btn:not(.btn-primary) { display: none; }
+    .hero { padding-top: 56px; }
+    .dash-body { grid-template-columns: 1fr; }
+    .dash-main { border-right: 0; border-bottom: 1px solid var(--line); }
+    .dash-side { flex-direction: row; flex-wrap: wrap; }
+    .dash-side .mini-card { flex: 1 1 100%; }
+    .float { display: none; }
+    .sec { padding: 88px 0; }
+    .sorter { grid-template-columns: 1fr; }
+    .engine { margin: 0 auto; transform: rotate(90deg); }
+    .steps { grid-template-columns: 1fr; }
+    .step { border-right: 0; border-bottom: 1px solid var(--line); }
+    .step:last-child { border-bottom: 0; }
+    .quote { padding: 48px 28px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="field" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Ledgerly home">
+      <span class="logo-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2v10h10" stroke="#0b0f02" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 8.5 8 6l2 1.5L12.5 4" stroke="#0b0f02" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+      Ledgerly
+    </a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#stories">Customers</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#" class="btn btn-sm">Sign in</a>
+      <a href="#start" class="btn btn-sm btn-primary">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <a href="#features" class="pill"><b>New</b> Quarterly tax autopilot is live <span aria-hidden="true">&rarr;</span></a>
+        <h1>Your books, balanced <span class="serif">before</span> you ask.</h1>
+        <p class="lede">Ledgerly reads every transaction the moment it lands, sorts it, sets tax aside and chases late invoices. You get back to the work clients pay you for.</p>
+        <div class="hero-actions">
+          <a href="#start" class="btn btn-primary">Start free for 30 days <svg class="arrow" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <a href="#how" class="btn">See how it works</a>
+        </div>
+        <div class="fine">
+          <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>No card required</span>
+          <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>12,000+ banks</span>
+          <span><svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Bank-grade encryption</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="dash">
+          <div class="dash-inner">
+            <div class="dash-top">
+              <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+              <span class="title num">ledgerly.app / overview</span>
+            </div>
+            <div class="dash-body">
+              <div class="dash-main">
+                <div class="label">Net profit, year to date</div>
+                <div class="balance num">$84,216<span class="cents">.40</span></div>
+                <div class="delta num">
+                  <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 1 9 7H1z" fill="currentColor"/></svg>
+                  +18.4% vs last year
+                </div>
+                <div class="chart" aria-hidden="true">
+                  <svg viewBox="0 0 400 130" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="#c8f53b" stop-opacity=".35"/>
+                        <stop offset="1" stop-color="#c8f53b" stop-opacity="0"/>
+                      </linearGradient>
+                      <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stop-color="#5fe3cf"/>
+                        <stop offset="1" stop-color="#c8f53b"/>
+                      </linearGradient>
+                    </defs>
+                    <g stroke="rgba(255,255,255,.05)">
+                      <line x1="0" y1="32" x2="400" y2="32"/><line x1="0" y1="65" x2="400" y2="65"/><line x1="0" y1="98" x2="400" y2="98"/>
+                    </g>
+                    <path d="M0 112 C30 108 45 96 70 98 S115 84 140 86 S180 60 205 66 S245 50 270 44 S320 40 340 28 S380 18 400 10 L400 130 L0 130Z" fill="url(#g1)"/>
+                    <path class="line" d="M0 112 C30 108 45 96 70 98 S115 84 140 86 S180 60 205 66 S245 50 270 44 S320 40 340 28 S380 18 400 10" fill="none" stroke="url(#g2)" stroke-width="2.4" stroke-linecap="round"/>
+                    <circle cx="400" cy="10" r="4" fill="#c8f53b"/>
+                    <circle cx="400" cy="10" r="10" fill="#c8f53b" opacity=".2"/>
+                  </svg>
+                </div>
+                <div class="chart-x num"><span>Jan</span><span>Mar</span><span>May</span><span>Jul</span><span>Sep</span><span>Nov</span></div>
+              </div>
+              <div class="dash-side">
+                <div class="ring-wrap">
+                  <div class="ring">
+                    <svg width="74" height="74" viewBox="0 0 74 74">
+                      <circle cx="37" cy="37" r="32" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>
+                      <circle class="ring-progress" cx="37" cy="37" r="32" fill="none" stroke="#c8f53b" stroke-width="6" stroke-linecap="round"/>
+                    </svg>
+                    <div class="val num">73%</div>
+                  </div>
+                  <div class="side-stat"><b class="num">$3,412</b><span>Q4 tax set aside</span></div>
+                </div>
+                <div class="mini-card">
+                  <div class="row"><span>Deductions found</span><span class="num" style="color:var(--text)">$6,208</span></div>
+                  <div class="bar"><i style="--w:82%"></i></div>
+                </div>
+                <div class="mini-card">
+                  <div class="row"><span>Invoices outstanding</span><span class="num" style="color:var(--text)">2</span></div>
+                  <div class="bar"><i style="--w:34%"></i></div>
+                </div>
+              </div>
+            </div>
+            <div class="feed" id="feed" aria-label="Recent transactions"></div>
+          </div>
+        </div>
+
+        <div class="float float-a" aria-hidden="true">
+          <div class="fi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 8.5 6 12l8-8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div><b>Invoice #0142 paid</b><span>Northwind Studio &middot; $4,800</span></div>
+        </div>
+        <div class="float float-b" aria-hidden="true">
+          <div class="fi"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5 9.8 6l4.7.3-3.6 3 1.2 4.6L8 11.3 3.9 13.9 5.1 9.3 1.5 6.3 6.2 6z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></div>
+          <div><b>New deduction</b><span>Home office &middot; $1,140/yr</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="trust wrap">
+      <p>Trusted by 40,000+ designers, developers, writers and consultants</p>
+      <div class="logos">
+        <span><i aria-hidden="true"></i>Fieldnote</span><span><i aria-hidden="true"></i>Parallel</span><span><i aria-hidden="true"></i>Studio Oslo</span><span><i aria-hidden="true"></i>Kintsugi</span><span><i aria-hidden="true"></i>Brightline</span><span><i aria-hidden="true"></i>Monogram</span><span><i aria-hidden="true"></i>Halftone</span><span><i aria-hidden="true"></i>Vector&amp;Co</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="sec" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Everything your accountant wishes you <span class="serif">already</span> did.</h2>
+        <p>Ledgerly handles the tedious parts of running a one-person business and shows you where you stand at any moment.</p>
+      </div>
+
+      <div class="bento">
+        <article class="card c-4">
+          <h3>Categorized as they land</h3>
+          <p>Cryptic bank lines become clean, tax-ready entries. Ledgerly learns from your corrections and gets it right 99.2% of the time.</p>
+          <div class="sorter">
+            <div class="raw num">
+              <div>SQ *BLUE BTL 0423 OAKLAND</div>
+              <div>FIGMA.COM*MNTH 9F2K</div>
+              <div>UBER *TRIP HELP.UBER</div>
+              <div>STRIPE TRANSFER ST-R8Q</div>
+            </div>
+            <div class="engine" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></div>
+            <div class="clean">
+              <div><span>Client meal</span><span class="chip">50% deductible</span></div>
+              <div><span>Software</span><span class="chip ok">100% deductible</span></div>
+              <div><span>Travel</span><span class="chip ok">100% deductible</span></div>
+              <div><span>Income</span><span class="num" style="color:var(--accent)">+$2,400.00</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card c-2">
+          <h3>A vault for tax season</h3>
+          <p>Each payment moves the right share into a tax reserve, based on your bracket and state.</p>
+          <div class="vault">
+            <div class="vault-amt num">$3,412<small>ready</small></div>
+            <div class="quarters num">
+              <div class="done">Q1</div><div class="done">Q2</div><div class="done">Q3</div><div class="now">Q4</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card c-2">
+          <h3>Invoices that chase themselves</h3>
+          <p>Polite, timed reminders go out on their own. You never have to write "just following up".</p>
+          <div class="timeline">
+            <div class="tl ok"><i></i><span><b>Sent to Northwind</b>Invoice #0142, $4,800</span><span class="when">Nov 02</span></div>
+            <div class="tl ok"><i></i><span><b>Reminder sent</b>3 days before due</span><span class="when">Nov 13</span></div>
+            <div class="tl ok"><i></i><span><b>Paid via card</b>Matched to bank deposit</span><span class="when">Nov 15</span></div>
+          </div>
+        </article>
+
+        <article class="card c-2">
+          <h3>Snap a receipt, done</h3>
+          <p>Take a photo or forward an email. Ledgerly reads it and attaches it to the right expense.</p>
+          <div class="receipt">
+            <div class="paper" aria-hidden="true">BLUE BOTTLE<br>OAKLAND CA<br>------------<br>LATTE 5.50<br>CROISSANT 4.75<br>------------<br>TOTAL 10.25<br>VISA **4417</div>
+            <div class="extract">
+              <div><span>Vendor</span><b>Blue Bottle</b></div>
+              <div><span>Total</span><b>$10.25</b></div>
+              <div><span>Match</span><b style="color:var(--accent)">Found</b></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card c-2">
+          <h3>Paid in any currency</h3>
+          <p>Clients abroad? Payments convert at the day's rate and your reports stay in your currency.</p>
+          <div class="fx">
+            <div><span>EUR 3,200.00</span><b>$3,468.16</b></div>
+            <div><span>GBP 1,150.00</span><b>$1,457.24</b></div>
+          </div>
+        </article>
+
+        <article class="card c-3">
+          <h3>One click to your accountant</h3>
+          <p>Send a clean year-end package, or give your accountant read-only access. Schedule C and P&amp;L included.</p>
+          <div class="export">
+            <span class="hl">Schedule C</span><span>P&amp;L.pdf</span><span>ledger.csv</span><span>QuickBooks</span><span>Xero</span>
+          </div>
+        </article>
+
+        <article class="card c-3">
+          <h3>Private by design</h3>
+          <p>256-bit encryption, read-only bank access and SOC 2 Type II audits. We never sell your data, and we never will.</p>
+          <div class="export">
+            <span class="hl">SOC 2 Type II</span><span>AES-256</span><span>Read-only</span><span>2FA</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section class="sec" id="how" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2>Set up in the time it takes to make coffee.</h2>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n">01</div>
+          <h3>Connect your accounts</h3>
+          <p>Link your bank, cards, Stripe and PayPal. We import the past 24 months automatically.</p>
+          <div class="time">~ 90 seconds</div>
+        </div>
+        <div class="step">
+          <div class="step-n">02</div>
+          <h3>Ledgerly sorts everything</h3>
+          <p>Every transaction gets a category, a deduction rule and a receipt match. Review only what's flagged.</p>
+          <div class="time">continuous</div>
+        </div>
+        <div class="step">
+          <div class="step-n">03</div>
+          <h3>File with confidence</h3>
+          <p>Pay quarterly estimates on time and hand your accountant a package that needs no cleanup.</p>
+          <div class="time">once a quarter</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b class="num">11<em>h</em></b><span>saved every month on admin, on average</span></div>
+        <div class="stat"><b class="num"><em>$</em>4,120</b><span>in deductions found per user in year one</span></div>
+        <div class="stat"><b class="num">99.2<em>%</em></b><span>of transactions categorized correctly</span></div>
+        <div class="stat"><b class="num">4.9<em>/5</em></b><span>average rating across 9,800 reviews</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonial -->
+  <section class="sec" id="stories" style="padding-top:40px">
+    <div class="wrap">
+      <figure class="quote" style="margin:0">
+        <blockquote>"I used to lose a whole weekend every April to spreadsheets. With Ledgerly, tax season is <span class="serif">a fifteen-minute</span> call with my accountant."</blockquote>
+        <figcaption class="who">
+          <div class="avatar" aria-hidden="true">MR</div>
+          <div><b>Maya Reyes</b><span>Independent brand designer, Austin</span></div>
+        </figcaption>
+        <div class="quote-mark" aria-hidden="true">&rdquo;</div>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="sec" id="pricing" style="padding-top:40px">
+    <div class="wrap">
+      <div class="sec-head center">
+        <h2>Costs less than one billable hour.</h2>
+        <p>Every plan starts with a 30-day free trial. Cancel any time.</p>
+        <div class="toggle" role="group" aria-label="Billing period">
+          <span class="thumb" id="thumb" aria-hidden="true"></span>
+          <button type="button" aria-pressed="false" data-period="monthly">Monthly</button>
+          <button type="button" aria-pressed="true" data-period="annual">Annual <span class="save">Save 20%</span></button>
+        </div>
+      </div>
+
+      <div class="plans">
+        <div class="plan">
+          <h3>Solo</h3>
+          <div class="for">For side projects and new freelancers</div>
+          <div class="price"><b class="num" data-m="12" data-a="9">$9</b><span>/ month</span></div>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>2 connected accounts</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Automatic categorization</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Receipt capture</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>5 invoices a month</li>
+          </ul>
+          <a href="#start" class="btn">Start free trial</a>
+        </div>
+        <div class="plan featured">
+          <span class="tag">Most popular</span>
+          <h3>Pro</h3>
+          <div class="for">For full-time freelancers</div>
+          <div class="price"><b class="num" data-m="24" data-a="19">$19</b><span>/ month</span></div>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Unlimited accounts and invoices</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Quarterly tax autopilot</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Automatic invoice reminders</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Multi-currency</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Accountant access and exports</li>
+          </ul>
+          <a href="#start" class="btn btn-primary">Start free trial</a>
+        </div>
+        <div class="plan">
+          <h3>Studio</h3>
+          <div class="for">For small teams and agencies</div>
+          <div class="price"><b class="num" data-m="49" data-a="39">$39</b><span>/ month</span></div>
+          <ul>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Everything in Pro</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 5 team members</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Contractor payments and 1099s</li>
+            <li><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="m3 8.5 3 3 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority support from CPAs</li>
+          </ul>
+          <a href="#start" class="btn">Start free trial</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" id="start">
+    <div class="wrap">
+      <h2>Close the books on <span class="serif">bookkeeping.</span></h2>
+      <p>Join 40,000 freelancers who stopped dreading tax season. Your first 30 days are on us.</p>
+      <form class="signup" id="signup" novalidate>
+        <label for="email" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Email address</label>
+        <input id="email" type="email" placeholder="you@studio.com" autocomplete="email" required>
+        <button class="btn btn-primary" type="submit">Get started</button>
+      </form>
+      <div class="form-note" id="formNote" role="status" aria-live="polite">Free for 30 days. No card required.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a href="#" class="logo">
+          <span class="logo-mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 2v10h10" stroke="#0b0f02" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.5 8.5 8 6l2 1.5L12.5 4" stroke="#0b0f02" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          Ledgerly
+        </a>
+        <p>Bookkeeping for people who'd rather be doing the work.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul><li><a href="#features">Features</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#">Integrations</a></li><li><a href="#">Changelog</a></li></ul>
+      </div>
+      <div>
+        <h4>Resources</h4>
+        <ul><li><a href="#">Tax guides</a></li><li><a href="#">Deduction finder</a></li><li><a href="#">Help center</a></li><li><a href="#">Find a CPA</a></li></ul>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul><li><a href="#">About</a></li><li><a href="#">Security</a></li><li><a href="#">Careers</a></li><li><a href="#">Contact</a></li></ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>&copy; 2026 Ledgerly, Inc. &middot; <a href="#">Privacy</a> &middot; <a href="#">Terms</a></span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Nav border on scroll
+  const nav = document.getElementById('nav');
+  const onScroll = () => nav.classList.toggle('scrolled', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Number tween
+  const tween = (dur, fn) => {
+    if (reduce) { fn(1); return; }
+    const t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / dur); fn(1 - Math.pow(1 - p, 4)); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  };
+
+  // Recent transactions
+  const feed = document.getElementById('feed');
+  const txs = [
+    { i: 'FG', n: 'Figma', c: 'Software', t: 'ok', tag: '100% deductible', a: -15.00 },
+    { i: 'ST', n: 'Stripe payout', c: 'Income', t: 'ok', tag: 'Invoice #0142', a: 4800.00 },
+    { i: 'BB', n: 'Blue Bottle', c: 'Meals', t: 'scan', tag: 'Receipt matched', a: -10.25 },
+    { i: 'AW', n: 'AWS', c: 'Hosting', t: 'ok', tag: '100% deductible', a: -42.18 },
+    { i: 'UB', n: 'Uber', c: 'Travel', t: 'ok', tag: 'Client visit', a: -23.60 },
+    { i: 'PP', n: 'PayPal', c: 'Income', t: 'ok', tag: 'Kintsugi Ltd', a: 1250.00 },
+    { i: 'AD', n: 'Adobe', c: 'Software', t: 'ok', tag: '100% deductible', a: -59.99 },
+    { i: 'WW', n: 'WeWork', c: 'Workspace', t: 'scan', tag: 'Receipt matched', a: -320.00 },
+  ];
+  const money = a => (a > 0 ? '+' : '-') + '$' + Math.abs(a).toLocaleString('en-US', { minimumFractionDigits: 2 });
+  const row = tx => {
+    const d = document.createElement('div');
+    d.className = 'tx';
+    d.innerHTML = `<div class="tx-ico">${tx.i}</div>
+      <div><div class="tx-name">${tx.n}</div><div class="tx-meta"><span class="chip">${tx.c}</span><span class="chip ${tx.t}">${tx.tag}</span></div></div>
+      <div class="tx-amt ${tx.a > 0 ? 'in' : ''}">${money(tx.a)}</div>`;
+    return d;
+  };
+  txs.slice(0, 5).forEach(tx => feed.appendChild(row(tx)));
+
+  // Pricing toggle
+  const btns = document.querySelectorAll('.toggle button');
+  const thumb = document.getElementById('thumb');
+  const setPeriod = period => {
+    btns.forEach(b => {
+      const on = b.dataset.period === period;
+      b.setAttribute('aria-pressed', on);
+      if (on) { thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = `translateX(${b.offsetLeft - 4}px)`; }
+    });
+    document.querySelectorAll('.price b').forEach(p => {
+      const to = +(period === 'annual' ? p.dataset.a : p.dataset.m);
+      const from = +p.textContent.replace('$', '');
+      tween(400, t => p.textContent = '$' + Math.round(from + (to - from) * t));
+    });
+  };
+  btns.forEach(b => b.addEventListener('click', () => setPeriod(b.dataset.period)));
+  const initThumb = () => { const on = document.querySelector('.toggle [aria-pressed="true"]'); thumb.style.width = on.offsetWidth + 'px'; thumb.style.transform = `translateX(${on.offsetLeft - 4}px)`; };
+  document.fonts ? document.fonts.ready.then(initThumb) : initThumb();
+  addEventListener('resize', initThumb);
+
+  // Signup
+  const form = document.getElementById('signup'), note = document.getElementById('formNote'), email = document.getElementById('email');
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+      note.className = 'form-note'; note.textContent = 'Enter a valid email address to start your trial.'; email.focus(); return;
+    }
+    note.className = 'form-note ok'; note.textContent = 'Check your inbox. Your 30-day trial is ready.';
+    form.reset();
+  });
+})();
+</script>
+</body>
+</html>

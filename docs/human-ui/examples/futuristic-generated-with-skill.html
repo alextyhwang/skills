@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerly | Bookkeeping for freelancers</title>
+<meta name="description" content="Ledgerly sorts your transactions, sets aside quarterly taxes as you're paid, chases invoices and hands your accountant a clean Schedule C.">
+<link rel="preconnect" href="https://api.fontshare.com">
+<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600&f[]=satoshi@400,500,700&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+<style>
+  :root {
+    --ink: #06080b;
+    --ink-2: #0b0f14;
+    --panel: #0f141b;
+    --panel-2: #141a23;
+    --line: rgba(255,255,255,.08);
+    --line-2: rgba(255,255,255,.14);
+    --text: #eef1f4;
+    --muted: #8d97a5;
+    --dim: #5d6775;
+    --lime: #d4ff3a;
+    --lime-ink: #11160a;
+    --lime-soft: rgba(212,255,58,.12);
+    --amber: #ffb547;
+    --slate: #4d5d78;
+    --red: #ff7a6b;
+    --radius: 18px;
+    --display: "Clash Display", "Satoshi", system-ui, sans-serif;
+    --body: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { display: block; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  .num { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1200px, 100% - 48px); margin-inline: auto; }
+  .skip { position: absolute; left: -999px; top: 8px; background: var(--lime); color: var(--lime-ink); padding: 8px 14px; border-radius: 8px; z-index: 100; }
+  .skip:focus { left: 8px; }
+
+  h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: -0.02em; margin: 0; }
+  h2 { font-size: clamp(36px, 5vw, 60px); line-height: 1.02; }
+  h3 { font-size: 24px; line-height: 1.15; font-weight: 500; letter-spacing: -0.01em; }
+  p { margin: 0; }
+  .lede { color: var(--muted); font-size: 19px; max-width: 46ch; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    height: 48px; padding: 0 22px; border-radius: 999px;
+    font-weight: 700; font-size: 16px; border: 1px solid transparent;
+    cursor: pointer; transition: background-color .15s, border-color .15s, color .15s;
+    white-space: nowrap;
+  }
+  .btn svg { width: 18px; height: 18px; }
+  .btn-primary { background: var(--lime); color: var(--lime-ink); }
+  .btn-primary:hover { background: #e2ff76; }
+  .btn-ghost { border-color: var(--line-2); color: var(--text); background: transparent; }
+  .btn-ghost:hover { border-color: rgba(255,255,255,.32); background: rgba(255,255,255,.03); }
+  .btn-sm { height: 40px; padding: 0 18px; font-size: 15px; }
+
+  /* Nav */
+  .nav { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); background: rgba(6,8,11,.72); border-bottom: 1px solid var(--line); }
+  .nav .wrap { display: flex; align-items: center; height: 68px; gap: 40px; }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 600; font-size: 21px; letter-spacing: -0.01em; }
+  .nav-links { display: flex; gap: 28px; color: var(--muted); font-size: 15px; font-weight: 500; }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+  .nav-cta .signin { color: var(--muted); font-size: 15px; font-weight: 500; }
+  .nav-cta .signin:hover { color: var(--text); }
+
+  /* Hero */
+  .hero { position: relative; overflow: hidden; padding-top: 88px; }
+  .hero-top { display: grid; grid-template-columns: 1fr minmax(0, 440px); gap: 40px 64px; align-items: end; }
+  .hero h1 { grid-column: 1 / -1; max-width: 13ch; }
+  .hero-side { grid-column: 2; }
+  .hero { --h1: clamp(50px, 8.6vw, 124px); }
+  .hero h1 { font-size: var(--h1); line-height: .92; letter-spacing: -0.035em; }
+  .hero h1 em { font-style: normal; color: var(--lime); }
+  .hero-side { padding-bottom: 6px; margin-top: calc(var(--h1) * -1.1); }
+  .hero-side .lede { margin-bottom: 30px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .hero-note { margin-top: 18px; color: var(--dim); font-size: 14px; }
+
+  .stage { position: relative; margin-top: 80px; padding-bottom: 96px; }
+  .horizon {
+    position: absolute; left: 0; right: 0; top: 120px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,255,58,.55) 30%, rgba(212,255,58,.55) 70%, transparent);
+  }
+  .horizon::after {
+    content: ""; position: absolute; left: 15%; right: 15%; top: -60px; height: 120px;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(212,255,58,.16), transparent 70%);
+  }
+  .floor {
+    position: absolute; left: -40%; right: -40%; top: 120px; height: 900px;
+    background-image:
+      linear-gradient(rgba(212,255,58,.10) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,255,58,.10) 1px, transparent 1px);
+    background-size: 72px 72px;
+    transform: perspective(520px) rotateX(64deg);
+    transform-origin: top center;
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 30%, transparent 62%);
+            mask-image: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.6) 30%, transparent 62%);
+    pointer-events: none;
+  }
+
+  /* Product window */
+  .app {
+    position: relative; z-index: 2;
+    border-radius: 22px; overflow: hidden;
+    background: linear-gradient(180deg, #111720, #0b0f15);
+    border: 1px solid var(--line-2);
+    box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 50px 120px -30px rgba(0,0,0,.9), 0 0 0 8px rgba(255,255,255,.02);
+    display: grid; grid-template-columns: 210px 1fr;
+    transform: perspective(2200px) rotateX(7deg);
+    transform-origin: center top;
+  }
+  .app-side { border-right: 1px solid var(--line); padding: 20px 14px; background: rgba(0,0,0,.18); }
+  .app-side .logo { font-size: 17px; padding: 4px 8px 20px; }
+  .app-nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+  .app-nav li { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px; color: var(--muted); font-size: 14px; font-weight: 500; }
+  .app-nav li svg { width: 16px; height: 16px; }
+  .app-nav li.on { background: rgba(255,255,255,.06); color: var(--text); }
+  .app-nav li .count { margin-left: auto; font-size: 12px; color: var(--lime-ink); background: var(--lime); border-radius: 999px; padding: 0 7px; font-weight: 700; }
+  .app-main { padding: 22px 26px 26px; min-width: 0; }
+  .app-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .app-head h4 { margin: 0; font-family: var(--display); font-weight: 500; font-size: 20px; letter-spacing: -0.01em; }
+  .app-head .period { display: flex; gap: 4px; background: rgba(255,255,255,.04); border: 1px solid var(--line); border-radius: 10px; padding: 3px; font-size: 13px; color: var(--muted); }
+  .app-head .period span { padding: 4px 10px; border-radius: 7px; }
+  .app-head .period span.on { background: rgba(255,255,255,.08); color: var(--text); }
+
+  .figures { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 18px; }
+  .fig { padding: 14px 16px; }
+  .fig + .fig { border-left: 1px solid var(--line); }
+  .fig dt { color: var(--muted); font-size: 13px; margin-bottom: 4px; display: flex; align-items: center; gap: 7px; }
+  .fig dt i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .fig dd { margin: 0; font-size: 23px; font-weight: 700; letter-spacing: -0.01em; }
+  .fig dd small { font-size: 15px; color: var(--muted); font-weight: 500; }
+  .fig.safe { background: var(--lime-soft); border-radius: 0 13px 13px 0; }
+  .fig.safe dd { color: var(--lime); }
+
+  .app-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 18px; }
+  .pane { border: 1px solid var(--line); border-radius: 14px; padding: 16px; min-width: 0; }
+  .pane-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; font-size: 14px; }
+  .pane-head b { font-weight: 700; }
+  .pane-head span { color: var(--muted); font-size: 13px; }
+  .legend { display: flex; gap: 14px; color: var(--muted); font-size: 12px; }
+  .legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+  #chart { width: 100%; height: auto; }
+
+  .txns { list-style: none; margin: 0; padding: 0; }
+  .txn { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+  .txn:first-child { border-top: 0; }
+  .txn .raw { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .01em; }
+  .txn .amt { text-align: right; font-weight: 700; }
+  .txn .amt.in { color: var(--lime); }
+  .txn .cat { display: flex; align-items: center; gap: 6px; color: var(--text); font-weight: 500; min-height: 20px; }
+  .txn .cat svg { width: 14px; height: 14px; color: var(--muted); }
+  .txn .cat .spin { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,.15); border-top-color: var(--lime); animation: spin .7s linear infinite; }
+  .txn .cat.pending { color: var(--dim); }
+  .txn .cat.flag { color: var(--amber); }
+  .txn .cat.flag svg { color: var(--amber); }
+  .txn .act { grid-column: 2; grid-row: 2; display: flex; gap: 6px; justify-content: flex-end; }
+  .chip { font-size: 12px; font-weight: 700; border: 1px solid var(--line-2); border-radius: 999px; padding: 1px 9px; color: var(--text); background: transparent; cursor: pointer; }
+  .chip:hover { border-color: var(--lime); color: var(--lime); }
+  .chip[aria-pressed="true"] { background: var(--lime); border-color: var(--lime); color: var(--lime-ink); }
+  .resolve { animation: settle .25s ease-out; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes settle { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  /* Integrations */
+  .sources { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--ink-2); }
+  .sources .wrap { display: flex; align-items: center; gap: 40px; padding: 28px 0; }
+  .sources p { color: var(--muted); font-size: 15px; flex: 0 0 auto; max-width: 22ch; line-height: 1.4; }
+  .logos { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 44px; flex: 1; }
+  .logos img { height: 26px; width: auto; opacity: .7; }
+  .logos .wm { display: flex; align-items: center; gap: 10px; color: #a3acb8; font-weight: 700; font-size: 17px; }
+  .logos .wm img { height: 24px; opacity: .8; }
+
+  /* Features */
+  section { position: relative; }
+  .block { padding: 140px 0 0; }
+  .block-head { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: end; margin-bottom: 56px; }
+  .block-head .lede { justify-self: end; }
+  .bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 18px; }
+  .tile {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 22px;
+    padding: 32px; display: flex; flex-direction: column; gap: 14px; min-width: 0; overflow: hidden;
+  }
+  .tile p { color: var(--muted); max-width: 44ch; }
+  .t-7 { grid-column: span 7; }
+  .t-5 { grid-column: span 5; }
+  .tile .vis { margin-top: auto; padding-top: 22px; }
+
+  /* sort visual */
+  .rows { display: grid; gap: 0; border-top: 1px solid var(--line); }
+  .row { display: grid; grid-template-columns: 1fr 22px 1fr; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+  .row .from { color: var(--dim); letter-spacing: .02em; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row svg { width: 18px; height: 18px; color: var(--lime); }
+  .row .to b { display: block; font-weight: 700; }
+  .row .to span { color: var(--muted); font-size: 14px; }
+
+  /* tax visual */
+  .tax-big { display: flex; align-items: baseline; gap: 10px; }
+  .tax-big strong { font-family: var(--display); font-weight: 500; font-size: 44px; letter-spacing: -0.02em; }
+  .tax-big span { color: var(--muted); }
+  .bar { height: 10px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin: 14px 0 8px; }
+  .bar i { display: block; height: 100%; width: 84%; background: var(--amber); border-radius: inherit; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .bar-meta b { color: var(--text); font-weight: 700; }
+  .quarters { list-style: none; margin: 20px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .quarters li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+  .quarters li b { color: var(--text); font-weight: 500; }
+  .quarters li.due { color: var(--amber); }
+  .quarters li.due b { color: var(--amber); }
+
+  /* invoice visual */
+  .inv-top { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+  .inv-top b { font-size: 16px; }
+  .inv-top span { color: var(--muted); font-size: 14px; }
+  .inv-top strong { font-size: 22px; font-weight: 700; }
+  .timeline { list-style: none; margin: 0; padding: 16px 0 0; position: relative; }
+  .timeline li { position: relative; padding: 0 0 16px 28px; font-size: 15px; }
+  .timeline li::before { content: ""; position: absolute; left: 5px; top: 7px; width: 9px; height: 9px; border-radius: 50%; background: var(--panel); border: 2px solid var(--dim); }
+  .timeline li::after { content: ""; position: absolute; left: 10px; top: 20px; bottom: 0; width: 1px; background: var(--line-2); }
+  .timeline li:last-child { padding-bottom: 0; }
+  .timeline li:last-child::after { display: none; }
+  .timeline li span { color: var(--muted); font-size: 14px; margin-left: 8px; }
+  .timeline li.paid::before { background: var(--lime); border-color: var(--lime); }
+  .timeline li.paid { color: var(--lime); font-weight: 700; }
+  .timeline li.auto em { font-style: normal; font-size: 12px; font-weight: 700; color: var(--lime); border: 1px solid rgba(212,255,58,.35); border-radius: 999px; padding: 0 8px; margin-left: 8px; }
+
+  /* schedule C */
+  .sched { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .sched th, .sched td { padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; font-weight: 400; }
+  .sched thead th { color: var(--dim); font-size: 13px; font-weight: 500; }
+  .sched td:first-child { color: var(--dim); width: 64px; }
+  .sched td:last-child, .sched th:last-child { text-align: right; }
+  .sched tr.total td { border-bottom: 0; padding-top: 14px; font-weight: 700; color: var(--text); }
+  .sched tr.total td:last-child { color: var(--lime); font-size: 18px; }
+  .sched-foot { display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+
+  /* Calculator */
+  .calc { display: grid; grid-template-columns: 1fr 1.15fr; gap: 64px; align-items: center; }
+  .calc-copy .lede { margin-top: 22px; }
+  .calc-copy .fine { margin-top: 26px; color: var(--dim); font-size: 14px; max-width: 46ch; }
+  .calc-panel { background: var(--panel); border: 1px solid var(--line); border-radius: 26px; padding: 34px; }
+  .field { margin-bottom: 26px; }
+  .field-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+  .field-top label { color: var(--muted); font-size: 15px; font-weight: 500; }
+  .field-top output { font-size: 22px; font-weight: 700; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; cursor: pointer; }
+  input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--lime) var(--p, 50%), rgba(255,255,255,.1) var(--p, 50%)); }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: rgba(255,255,255,.1); }
+  input[type=range]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--lime); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--text); border: 4px solid var(--ink); margin-top: -8px; box-shadow: 0 0 0 1px var(--line-2); }
+  input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--text); border: 4px solid var(--ink); box-shadow: 0 0 0 1px var(--line-2); }
+  input[type=range]:focus-visible { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--lime); }
+  input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--lime); }
+  .seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
+  .seg button { border: 0; background: transparent; padding: 9px 0; border-radius: 9px; font-weight: 700; font-size: 15px; color: var(--muted); cursor: pointer; }
+  .seg button:hover { color: var(--text); }
+  .seg button[aria-checked="true"] { background: var(--text); color: var(--ink); }
+  .result { margin-top: 30px; padding-top: 26px; border-top: 1px solid var(--line); }
+  .stack { display: flex; height: 14px; border-radius: 999px; overflow: hidden; gap: 3px; margin-bottom: 20px; }
+  .stack i { display: block; height: 100%; transition: flex-grow .25s ease; }
+  .stack .s-exp { background: var(--slate); }
+  .stack .s-tax { background: var(--amber); }
+  .stack .s-safe { background: var(--lime); }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; }
+  .result-grid dt { font-size: 14px; color: var(--muted); display: flex; align-items: center; gap: 7px; }
+  .result-grid dt i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .result-grid dd { margin: 4px 0 0; font-size: 22px; font-weight: 700; }
+  .result-grid .safe dd { font-family: var(--display); font-weight: 500; font-size: 36px; color: var(--lime); line-height: 1.05; letter-spacing: -0.02em; }
+
+  /* Quote */
+  .quote { padding: 150px 0 0; }
+  .quote blockquote { margin: 0; font-family: var(--display); font-weight: 500; font-size: clamp(30px, 4vw, 50px); line-height: 1.12; letter-spacing: -0.02em; max-width: 22ch; }
+  .quote blockquote mark { background: none; color: var(--lime); }
+  .quote figcaption { margin-top: 30px; color: var(--muted); font-size: 16px; }
+  .quote figcaption b { color: var(--text); font-weight: 700; }
+  .quote figure { margin: 0; padding-left: 28px; border-left: 2px solid var(--lime); }
+
+  /* Pricing */
+  .pricing { display: grid; grid-template-columns: 1fr 1fr 0.8fr; gap: 18px; align-items: stretch; }
+  .plan { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 34px; display: flex; flex-direction: column; }
+  .plan.pro { border-color: rgba(212,255,58,.5); background: linear-gradient(180deg, rgba(212,255,58,.06), var(--panel) 45%); }
+  .plan h3 { font-size: 26px; }
+  .plan .for { color: var(--muted); margin-top: 6px; font-size: 15px; min-height: 3em; }
+  .price { display: flex; align-items: baseline; gap: 6px; margin: 26px 0 4px; }
+  .price strong { font-family: var(--display); font-weight: 500; font-size: 60px; letter-spacing: -0.03em; line-height: 1; }
+  .price span { color: var(--muted); }
+  .yearly { color: var(--dim); font-size: 14px; }
+  .plan ul { list-style: none; padding: 0; margin: 28px 0 32px; display: grid; gap: 12px; font-size: 16px; }
+  .plan li { display: flex; gap: 12px; align-items: flex-start; }
+  .plan li svg { width: 18px; height: 18px; color: var(--lime); flex: 0 0 auto; margin-top: 3px; }
+  .plan .btn { margin-top: auto; justify-content: center; }
+  .plan.side { background: transparent; border-style: dashed; }
+  .plan.side p { color: var(--muted); margin-top: 14px; font-size: 16px; }
+  .plan.side .btn { align-self: flex-start; }
+
+  /* FAQ */
+  .faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 64px; }
+  .faq-list { border-top: 1px solid var(--line); }
+  details { border-bottom: 1px solid var(--line); }
+  summary { list-style: none; cursor: pointer; padding: 24px 0; font-size: 19px; font-weight: 700; display: flex; justify-content: space-between; gap: 20px; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  summary svg { width: 20px; height: 20px; color: var(--muted); transition: transform .2s; flex: 0 0 auto; }
+  details[open] summary svg { transform: rotate(45deg); color: var(--lime); }
+  details p { color: var(--muted); padding: 0 0 26px; max-width: 60ch; }
+
+  /* CTA */
+  .cta { margin-top: 150px; position: relative; overflow: hidden; border-top: 1px solid var(--line); }
+  .cta .floor { top: auto; bottom: 0; height: 560px; transform: perspective(520px) rotateX(64deg); transform-origin: bottom center;
+    -webkit-mask-image: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 85%);
+            mask-image: linear-gradient(to top, rgba(0,0,0,.8) 0%, transparent 85%); }
+  .cta .wrap { position: relative; text-align: center; padding: 140px 0 170px; }
+  .cta h2 { font-size: clamp(48px, 7.5vw, 104px); letter-spacing: -0.035em; line-height: .95; }
+  .cta p { color: var(--muted); font-size: 19px; margin: 24px auto 36px; max-width: 40ch; }
+  .cta .hero-actions { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); background: var(--ink-2); }
+  footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; padding: 30px 0; color: var(--dim); font-size: 14px; flex-wrap: wrap; }
+  footer nav { display: flex; gap: 24px; flex-wrap: wrap; }
+  footer a:hover { color: var(--text); }
+
+  /* Responsive */
+  @media (max-width: 1080px) {
+    .app { grid-template-columns: 1fr; }
+    .app-side { display: none; }
+    .nav-links { display: none; }
+  }
+  @media (max-width: 900px) {
+    .hero-top, .block-head, .calc, .faq { grid-template-columns: 1fr; gap: 28px; }
+    .hero-side { grid-column: 1; margin-top: 0; }
+    .block-head .lede { justify-self: start; }
+    .app-body { grid-template-columns: 1fr; }
+    .figures { grid-template-columns: 1fr 1fr; }
+    .fig:nth-child(3) { border-left: 0; }
+    .fig:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .fig.safe { border-radius: 0 0 13px 0; }
+    .t-7, .t-5 { grid-column: span 12; }
+    .pricing { grid-template-columns: 1fr; }
+    .sources .wrap { flex-direction: column; align-items: flex-start; gap: 22px; }
+    .logos { justify-content: flex-start; }
+    .app { transform: none; }
+  }
+  @media (max-width: 560px) {
+    body { font-size: 16px; }
+    .wrap { width: calc(100% - 32px); }
+    .hero { padding-top: 56px; }
+    .nav-cta .signin { display: none; }
+    .app-main { padding: 16px; }
+    .app-head .period { display: none; }
+    .fig dd { font-size: 19px; }
+    .tile, .calc-panel, .plan { padding: 24px; }
+    .row { grid-template-columns: 1fr; gap: 4px; }
+    .row svg { display: none; }
+    .result-grid { grid-template-columns: 1fr 1fr; }
+    .result-grid .safe { grid-column: span 2; }
+    .block { padding-top: 100px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 28 28">
+    <rect width="28" height="28" rx="8" fill="#d4ff3a"/>
+    <rect x="7" y="8" width="14" height="2.6" rx="1.3" fill="#11160a"/>
+    <rect x="7" y="12.7" width="10" height="2.6" rx="1.3" fill="#11160a"/>
+    <rect x="7" y="17.4" width="6" height="2.6" rx="1.3" fill="#11160a"/>
+    <circle cx="19.5" cy="18.7" r="2.2" fill="#11160a"/>
+  </symbol>
+</svg>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="#" class="logo" aria-label="Ledgerly home"><svg width="28" height="28" aria-hidden="true"><use href="#mark"/></svg>Ledgerly</a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#how">How it works</a>
+      <a href="#estimate">Tax estimate</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">Questions</a>
+    </nav>
+    <div class="nav-cta">
+      <a href="#" class="signin">Sign in</a>
+      <a href="#pricing" class="btn btn-primary btn-sm">Start free</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap hero-top">
+      <h1>Know what&rsquo;s yours <em>before</em> the taxman does.</h1>
+      <div class="hero-side">
+        <p class="lede">Ledgerly connects to your bank, Stripe and PayPal, sorts every transaction, and sets aside the right amount for quarterly taxes each time a client pays you.</p>
+        <div class="hero-actions">
+          <a href="#pricing" class="btn btn-primary">Start your 30-day trial <i data-lucide="arrow-right"></i></a>
+          <a href="#how" class="btn btn-ghost">See how it works</a>
+        </div>
+        <p class="hero-note">No card needed. Import last year in about five minutes.</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="floor" aria-hidden="true"></div>
+      <div class="horizon" aria-hidden="true"></div>
+      <div class="wrap">
+        <div class="app" role="img" aria-label="Ledgerly overview for December 2026: income $11,640, expenses $2,318.42, set aside for taxes $2,901.55, safe to spend $6,420.03, with a six-month income chart and a list of transactions being categorized.">
+          <aside class="app-side" aria-hidden="true">
+            <div class="logo"><svg width="22" height="22"><use href="#mark"/></svg>Ledgerly</div>
+            <ul class="app-nav">
+              <li class="on"><i data-lucide="layout-dashboard"></i>Overview</li>
+              <li><i data-lucide="arrow-left-right"></i>Transactions <span class="count" id="needs-count">5</span></li>
+              <li><i data-lucide="file-text"></i>Invoices</li>
+              <li><i data-lucide="landmark"></i>Taxes</li>
+              <li><i data-lucide="receipt"></i>Receipts</li>
+              <li><i data-lucide="chart-column"></i>Reports</li>
+            </ul>
+          </aside>
+          <div class="app-main" aria-hidden="true">
+            <div class="app-head">
+              <h4>December 2026</h4>
+              <div class="period"><span>Quarter</span><span class="on">Month</span><span>Year</span></div>
+            </div>
+            <dl class="figures">
+              <div class="fig"><dt><i style="background:var(--text)"></i>Income</dt><dd class="num">$11,640<small>.00</small></dd></div>
+              <div class="fig"><dt><i style="background:var(--slate)"></i>Expenses</dt><dd class="num">$2,318<small>.42</small></dd></div>
+              <div class="fig"><dt><i style="background:var(--amber)"></i>Set aside for tax</dt><dd class="num">$2,901<small>.55</small></dd></div>
+              <div class="fig safe"><dt><i style="background:var(--lime)"></i>Safe to spend</dt><dd class="num">$6,420<small>.03</small></dd></div>
+            </dl>
+            <div class="app-body">
+              <div class="pane">
+                <div class="pane-head"><b>Income and expenses</b><div class="legend"><span><i style="background:var(--text)"></i>Income</span><span><i style="background:var(--slate)"></i>Expenses</span></div></div>
+                <svg id="chart" viewBox="0 0 440 210"></svg>
+              </div>
+              <div class="pane">
+                <div class="pane-head"><b>New transactions</b><span id="sort-status">Sorting 5</span></div>
+                <ul class="txns" id="txns"></ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sources">
+    <div class="wrap">
+      <p>Pulls from the accounts you already get paid through.</p>
+      <div class="logos">
+        <span class="wm"><img src="https://cdn.simpleicons.org/stripe/a3acb8" alt="" height="24">Stripe</span>
+        <span class="wm"><img src="https://cdn.simpleicons.org/paypal/a3acb8" alt="" height="24">PayPal</span>
+        <span class="wm"><img src="https://cdn.simpleicons.org/wise/a3acb8" alt="" height="24">Wise</span>
+        <span class="wm"><img src="https://cdn.simpleicons.org/revolut/a3acb8" alt="" height="24">Revolut</span>
+        <span class="wm"><img src="https://cdn.simpleicons.org/upwork/a3acb8" alt="" height="24">Upwork</span>
+        <span class="wm"><img src="https://cdn.simpleicons.org/fiverr/a3acb8" alt="" height="24">Fiverr</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="block-head">
+        <h2>It does the books.<br>You do the work.</h2>
+        <p class="lede">Every night Ledgerly pulls new transactions, files them under the right Schedule C line, and tells you only about the ones it isn&rsquo;t sure of.</p>
+      </div>
+
+      <div class="bento">
+        <article class="tile t-7">
+          <h3>Reads the gibberish on your statement</h3>
+          <p>Card descriptors become real merchants and tax categories. Correct it once, say that the Amazon order was printer ink, and it remembers next time.</p>
+          <div class="vis">
+            <div class="rows">
+              <div class="row"><span class="from">SQ *BLUE BOTTLE CO OAKLAND CA</span><i data-lucide="arrow-right"></i><span class="to"><b>Blue Bottle Coffee</b><span>Meals, 50% deductible</span></span></div>
+              <div class="row"><span class="from">ADOBE *CREATIVE CLD 408-536</span><i data-lucide="arrow-right"></i><span class="to"><b>Adobe Creative Cloud</b><span>Software subscriptions</span></span></div>
+              <div class="row"><span class="from">DELTA AIR 0062391884210</span><i data-lucide="arrow-right"></i><span class="to"><b>Delta, SFO to JFK</b><span>Travel, Northwind client visit</span></span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="tile t-5">
+          <h3>Taxes set aside as you&rsquo;re paid</h3>
+          <p>A share of each payment moves to your tax pot, sized from your actual profit so far this year.</p>
+          <div class="vis">
+            <div class="tax-big"><strong class="num">$2,901</strong><span class="num">of $3,450 for Q4</span></div>
+            <div class="bar" role="img" aria-label="84 percent of the Q4 estimate set aside"><i></i></div>
+            <div class="bar-meta"><span>Due <b>January 15, 2027</b></span><span class="num">$549 to go</span></div>
+            <ul class="quarters">
+              <li><span>Q1 estimate</span><b class="num">$3,120 paid Apr 15</b></li>
+              <li><span>Q2 estimate</span><b class="num">$3,480 paid Jun 16</b></li>
+              <li><span>Q3 estimate</span><b class="num">$3,305 paid Sep 15</b></li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="tile t-5">
+          <h3>Invoices that follow up for you</h3>
+          <p>Send from Ledgerly and it nudges late clients on a schedule you set. When the money lands, the invoice closes itself.</p>
+          <div class="vis">
+            <div class="inv-top"><div><b>Northwind Studio</b><br><span>Invoice 2026-041</span></div><strong class="num">$4,200.00</strong></div>
+            <ol class="timeline">
+              <li>Sent<span>Nov 28</span></li>
+              <li>Opened by client<span>Nov 29</span></li>
+              <li class="auto">Reminder sent<span>Dec 6</span><em>Automatic</em></li>
+              <li class="paid">Paid through Stripe<span>Dec 9</span></li>
+            </ol>
+          </div>
+        </article>
+
+        <article class="tile t-7">
+          <h3>A Schedule C your accountant won&rsquo;t send back</h3>
+          <p>In January, export a finished Schedule C with receipts attached to each line, or invite your accountant to look for themselves. Accountant seats are free.</p>
+          <div class="vis">
+            <table class="sched">
+              <thead><tr><th scope="col">Line</th><th scope="col">2026, sole proprietor</th><th scope="col">Amount</th></tr></thead>
+              <tbody class="num">
+                <tr><td>1</td><td>Gross receipts</td><td>$128,460</td></tr>
+                <tr><td>8</td><td>Advertising</td><td>$1,240</td></tr>
+                <tr><td>18</td><td>Office expense</td><td>$2,115</td></tr>
+                <tr><td>24a</td><td>Travel</td><td>$3,920</td></tr>
+                <tr><td>24b</td><td>Deductible meals</td><td>$893</td></tr>
+                <tr><td>28</td><td>Total expenses</td><td>$14,408</td></tr>
+                <tr class="total"><td>31</td><td>Net profit</td><td>$114,052</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="estimate">
+    <div class="wrap calc">
+      <div class="calc-copy">
+        <h2>So what can you actually spend?</h2>
+        <p class="lede">Most freelancers guess, then get a surprise in April. Move the sliders to see roughly how Ledgerly splits a month.</p>
+        <p class="fine">This is a simplified federal estimate: self-employment tax plus your bracket rate on profit. Inside the app, Ledgerly also counts state tax, deductions and what you&rsquo;ve already paid this year.</p>
+      </div>
+      <form class="calc-panel" id="calc" onsubmit="return false">
+        <div class="field">
+          <div class="field-top"><label for="inc">Paid by clients this month</label><output for="inc" id="inc-out" class="num">$9,000</output></div>
+          <input type="range" id="inc" min="1000" max="30000" step="250" value="9000">
+        </div>
+        <div class="field">
+          <div class="field-top"><label for="exp">Business expenses</label><output for="exp" id="exp-out" class="num">$1,500</output></div>
+          <input type="range" id="exp" min="0" max="10000" step="50" value="1500">
+        </div>
+        <div class="field">
+          <div class="field-top"><span id="br-label" style="color:var(--muted);font-size:15px;font-weight:500">Federal tax bracket</span></div>
+          <div class="seg" role="radiogroup" aria-labelledby="br-label" id="brackets">
+            <button type="button" role="radio" aria-checked="false" data-r="0.12">12%</button>
+            <button type="button" role="radio" aria-checked="true" data-r="0.22" tabindex="0">22%</button>
+            <button type="button" role="radio" aria-checked="false" data-r="0.24">24%</button>
+            <button type="button" role="radio" aria-checked="false" data-r="0.32">32%</button>
+          </div>
+        </div>
+        <div class="result" aria-live="polite">
+          <div class="stack" aria-hidden="true"><i class="s-exp" id="s-exp"></i><i class="s-tax" id="s-tax"></i><i class="s-safe" id="s-safe"></i></div>
+          <dl class="result-grid">
+            <div><dt><i style="background:var(--slate)"></i>Expenses</dt><dd class="num" id="r-exp">$1,500</dd></div>
+            <div><dt><i style="background:var(--amber)"></i>Set aside</dt><dd class="num" id="r-tax">$0</dd></div>
+            <div class="safe"><dt><i style="background:var(--lime)"></i>Safe to spend</dt><dd class="num" id="r-safe">$0</dd></div>
+          </dl>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="quote">
+    <div class="wrap">
+      <figure>
+        <blockquote>&ldquo;I used to lose the first weekend of every quarter to a spreadsheet and a guess. Now I open Ledgerly, <mark>see the number, and pay it.</mark>&rdquo;</blockquote>
+        <figcaption><b>Maya Okafor</b>, brand designer in Oakland, using Ledgerly since 2024</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="block" id="pricing">
+    <div class="wrap">
+      <div class="block-head">
+        <h2>One price.<br>Less than one billable hour.</h2>
+        <p class="lede">Both plans start with 30 days free and include every bank connection. Cancel from settings whenever you like.</p>
+      </div>
+      <div class="pricing">
+        <div class="plan">
+          <h3>Solo</h3>
+          <p class="for">For getting your books and taxes straight.</p>
+          <div class="price"><strong class="num">$12</strong><span>/ month</span></div>
+          <p class="yearly num">or $120 billed yearly</p>
+          <ul>
+            <li><i data-lucide="check"></i>Unlimited bank, card, Stripe and PayPal accounts</li>
+            <li><i data-lucide="check"></i>Automatic sorting into Schedule C lines</li>
+            <li><i data-lucide="check"></i>Quarterly tax estimates and set-aside</li>
+            <li><i data-lucide="check"></i>Receipt capture by photo or email</li>
+          </ul>
+          <a href="#" class="btn btn-ghost">Start Solo free</a>
+        </div>
+        <div class="plan pro">
+          <h3>Pro</h3>
+          <p class="for">For freelancers who invoice and work across currencies.</p>
+          <div class="price"><strong class="num">$24</strong><span>/ month</span></div>
+          <p class="yearly num">or $240 billed yearly</p>
+          <ul>
+            <li><i data-lucide="check"></i>Everything in Solo</li>
+            <li><i data-lucide="check"></i>Invoices with automatic reminders</li>
+            <li><i data-lucide="check"></i>Income in 40 currencies, converted on the day it lands</li>
+            <li><i data-lucide="check"></i>Schedule C and 1099 reconciliation export</li>
+            <li><i data-lucide="check"></i>Mileage and home office tracking</li>
+          </ul>
+          <a href="#" class="btn btn-primary">Start Pro free</a>
+        </div>
+        <div class="plan side">
+          <h3>For accountants</h3>
+          <p>Your clients invite you, you get read and comment access to their books. No seat fees, ever.</p>
+          <p>Managing more than ten freelancers? We&rsquo;ll set up a practice dashboard.</p>
+          <a href="#" class="btn btn-ghost" style="margin-top:auto">Talk to us</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="wrap faq">
+      <h2>Questions people ask first</h2>
+      <div class="faq-list">
+        <details>
+          <summary>Can Ledgerly move money out of my bank account?<i data-lucide="plus"></i></summary>
+          <p>No. Bank connections go through Plaid and are read-only, so Ledgerly can see transactions but can&rsquo;t initiate transfers. The tax pot is a label on money in your own account unless you choose to link a separate savings account for it.</p>
+        </details>
+        <details>
+          <summary>Does this replace my accountant?<i data-lucide="plus"></i></summary>
+          <p>It replaces the shoebox you hand them. Most accountants still file your return; they just spend an hour on it instead of a week, and you pay for an hour.</p>
+        </details>
+        <details>
+          <summary>I live outside the US. Will it work for me?<i data-lucide="plus"></i></summary>
+          <p>Sorting, invoicing and multi-currency income work anywhere. Tax estimates and the Schedule C export are US-only for now, covering federal tax and all 50 states.</p>
+        </details>
+        <details>
+          <summary>Can I bring in last year from QuickBooks or a spreadsheet?<i data-lucide="plus"></i></summary>
+          <p>Yes. Upload a QuickBooks export or any CSV and Ledgerly maps the columns for you. Bank connections also backfill up to 24 months on most accounts.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="floor" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2>Close the spreadsheet.</h2>
+      <p>Connect an account, watch last month sort itself, and see what you owe for Q4 before January 15.</p>
+      <div class="hero-actions">
+        <a href="#pricing" class="btn btn-primary">Start your 30-day trial <i data-lucide="arrow-right"></i></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a href="#" class="logo" style="font-size:17px;color:var(--text)"><svg width="22" height="22" aria-hidden="true"><use href="#mark"/></svg>Ledgerly</a>
+    <nav aria-label="Footer">
+      <a href="#">Security</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Help center</a>
+      <a href="#">Careers</a>
+    </nav>
+    <span>&copy; 2026 Ledgerly, Inc. Ledgerly is not a tax advisor.</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fmt = (n) => '$' + Math.round(n).toLocaleString('en-US');
+
+  /* Chart */
+  const months = ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const income = [9200, 12800, 10400, 14100, 9800, 11640];
+  const spend  = [2100, 3400, 1900, 2600, 2200, 2318];
+  const svg = document.getElementById('chart');
+  const W = 440, H = 210, top = 10, base = 180, max = 15000, left = 34;
+  const colW = (W - left) / months.length;
+  let s = '';
+  [0, 5000, 10000, 15000].forEach(v => {
+    const y = base - (v / max) * (base - top);
+    s += `<line x1="${left}" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(255,255,255,.07)"/>`;
+    s += `<text x="0" y="${y + 4}" fill="#5d6775" font-size="11" font-family="Satoshi, sans-serif">${v ? v / 1000 + 'k' : '0'}</text>`;
+  });
+  months.forEach((m, i) => {
+    const x = left + i * colW + colW / 2;
+    const hi = (income[i] / max) * (base - top);
+    const he = (spend[i] / max) * (base - top);
+    const last = i === months.length - 1;
+    s += `<rect x="${x - 15}" y="${base - hi}" width="14" height="${hi}" rx="3" fill="${last ? '#eef1f4' : 'rgba(238,241,244,.55)'}"/>`;
+    s += `<rect x="${x + 1}" y="${base - he}" width="14" height="${he}" rx="3" fill="#4d5d78"/>`;
+    s += `<text x="${x}" y="${base + 22}" text-anchor="middle" fill="${last ? '#eef1f4' : '#5d6775'}" font-size="12" font-family="Satoshi, sans-serif">${m}</text>`;
+  });
+  svg.innerHTML = s;
+
+  /* Transactions sorting demo: runs once, then stops */
+  const txns = [
+    { raw: 'STRIPE TRANSFER ST-8K2LQ', amt: '+$4,200.00', inc: true, cat: 'Income, Northwind Studio', icon: 'briefcase' },
+    { raw: 'SQ *BLUE BOTTLE CO OAKLAND', amt: '-$14.50', cat: 'Meals, 50% deductible', icon: 'coffee' },
+    { raw: 'ADOBE *CREATIVE CLD', amt: '-$59.99', cat: 'Software', icon: 'app-window' },
+    { raw: 'AMZN MKTP US*2K41T0', amt: '-$86.17', flag: true, cat: 'Business or personal?', icon: 'circle-help' },
+    { raw: 'DELTA AIR 0062391884', amt: '-$412.80', cat: 'Travel, client visit', icon: 'plane' }
+  ];
+  const list = document.getElementById('txns');
+  list.innerHTML = txns.map((t, i) => `
+    <li class="txn" data-i="${i}">
+      <span class="raw">${t.raw}</span>
+      <span class="amt num ${t.inc ? 'in' : ''}">${t.amt}</span>
+      <span class="cat pending"><span class="spin"></span>Sorting</span>
+    </li>`).join('');
+
+  const status = document.getElementById('sort-status');
+  const count = document.getElementById('needs-count');
+  function resolve(i) {
+    const t = txns[i];
+    const li = list.children[i];
+    const cat = li.querySelector('.cat');
+    cat.className = 'cat resolve' + (t.flag ? ' flag' : '');
+    cat.innerHTML = `<i data-lucide="${t.icon}"></i>${t.cat}`;
+    if (t.flag) {
+      const act = document.createElement('span');
+      act.className = 'act';
+      act.innerHTML = '<button class="chip" type="button" aria-pressed="false" tabindex="-1">Business</button><button class="chip" type="button" aria-pressed="false" tabindex="-1">Personal</button>';
+      li.appendChild(act);
+    }
+    if (window.lucide) lucide.createIcons();
+  }
+  function finish() {
+    status.textContent = '4 sorted, 1 needs you';
+    count.textContent = '1';
+  }
+  function run() {
+    if (reduce) { txns.forEach((_, i) => resolve(i)); finish(); return; }
+    txns.forEach((_, i) => setTimeout(() => {
+      resolve(i);
+      status.textContent = i === txns.length - 1 ? '' : 'Sorting ' + (txns.length - i - 1);
+      if (i === txns.length - 1) finish();
+    }, 900 + i * 520));
+  }
+
+  /* Calculator */
+  const inc = document.getElementById('inc');
+  const exp = document.getElementById('exp');
+  const seg = document.getElementById('brackets');
+  let rate = 0.22;
+  function paint(r) { r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%'); }
+  function calc() {
+    const I = +inc.value;
+    const E = Math.min(+exp.value, I);
+    const profit = Math.max(0, I - E);
+    const se = profit * 0.9235 * 0.153;
+    const tax = se + profit * rate;
+    const safe = Math.max(0, I - E - tax);
+    document.getElementById('inc-out').textContent = fmt(I);
+    document.getElementById('exp-out').textContent = fmt(+exp.value);
+    document.getElementById('r-exp').textContent = fmt(E);
+    document.getElementById('r-tax').textContent = fmt(tax);
+    document.getElementById('r-safe').textContent = fmt(safe);
+    document.getElementById('s-exp').style.flexGrow = E;
+    document.getElementById('s-tax').style.flexGrow = tax;
+    document.getElementById('s-safe').style.flexGrow = safe;
+    paint(inc); paint(exp);
+  }
+  inc.addEventListener('input', calc);
+  exp.addEventListener('input', calc);
+  const radios = [...seg.querySelectorAll('button')];
+  function choose(btn, focus) {
+    radios.forEach(b => { const on = b === btn; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
+    rate = +btn.dataset.r; if (focus) btn.focus(); calc();
+  }
+  radios.forEach((b, i) => {
+    b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1;
+    b.addEventListener('click', () => choose(b));
+    b.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+      if (d) { e.preventDefault(); choose(radios[(i + d + radios.length) % radios.length], true); }
+    });
+  });
+  calc();
+
+  window.addEventListener('DOMContentLoaded', () => { if (window.lucide) lucide.createIcons(); });
+  window.addEventListener('load', () => { if (window.lucide) lucide.createIcons(); run(); });
+})();
+</script>
+</body>
+</html>

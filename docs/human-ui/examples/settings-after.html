@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Workspace settings · Tandem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F3EE;
+  --rail:#EDEAE3;
+  --surface:#FFFFFF;
+  --surface-2:#FAF9F6;
+  --ink:#1D1C1A;
+  --ink-2:#55514A;
+  --ink-3:#88837A;
+  --line:#E3DFD6;
+  --line-2:#EEEBE5;
+  --field:#D8D3C8;
+  --accent:#2E5E4E;
+  --accent-hover:#244C3F;
+  --accent-soft:#E2ECE7;
+  --accent-ring:rgba(46,94,78,.18);
+  --warn:#A4441E;
+  --warn-soft:#F8E8E0;
+  --amber:#B4741A;
+  --radius:12px;
+  --shadow:0 1px 2px rgba(29,28,26,.04), 0 0 0 1px var(--line);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:28px}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;font-feature-settings:"tnum" 0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+h1,h2,h3,p{margin:0}
+.num{font-variant-numeric:tabular-nums}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ---------- App shell ---------- */
+.app{display:grid;grid-template-columns:244px minmax(0,1fr);min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--rail);border-right:1px solid var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:18px;overflow-y:auto}
+.ws-switch{display:flex;align-items:center;gap:10px;padding:6px;border-radius:9px;border:0;background:transparent;text-align:left;cursor:pointer;width:100%}
+.ws-switch:hover{background:rgba(29,28,26,.05)}
+.ws-logo{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:grid;place-items:center;font-weight:600;font-size:14px;flex:none;overflow:hidden}
+.ws-logo img{width:100%;height:100%;object-fit:cover}
+.ws-meta{min-width:0;flex:1}
+.ws-name{display:block;font-weight:600;font-size:14px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ws-sub{display:block;font-size:12px;color:var(--ink-3)}
+.rail-search{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink-3);font-size:13.5px;cursor:pointer;width:100%}
+.rail-search kbd{margin-left:auto;font:inherit;font-size:11.5px;border:1px solid var(--line);border-radius:5px;padding:0 5px;background:#fff}
+.rail-nav{display:flex;flex-direction:column;gap:1px}
+.rail-label{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);padding:0 10px 6px}
+.rail-link{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:8px;text-decoration:none;color:var(--ink-2);font-size:14px}
+.rail-link:hover{background:rgba(29,28,26,.05);color:var(--ink)}
+.rail-link[aria-current="page"]{background:var(--surface);color:var(--ink);font-weight:500;box-shadow:0 1px 2px rgba(29,28,26,.06),0 0 0 1px var(--line)}
+.rail-link .count{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.pdot{width:9px;height:9px;border-radius:3px;margin:0 4.5px;flex:none}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.me{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid var(--line);margin-top:6px;padding-top:14px}
+.me .avatar{width:28px;height:28px;font-size:11px}
+.me span{font-size:13.5px;line-height:1.25}
+.me small{display:block;color:var(--ink-3);font-size:12px}
+
+.topbar{display:none}
+.main{padding:40px 56px 120px;min-width:0}
+.page-head{max-width:1080px;margin-bottom:36px}
+.crumb{font-size:13px;color:var(--ink-3);display:flex;gap:6px;align-items:center;margin-bottom:10px}
+.crumb a{text-decoration:none}
+.crumb a:hover{color:var(--ink)}
+h1{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:46px;line-height:1.05;letter-spacing:-.01em}
+.page-head p{color:var(--ink-2);margin-top:10px;max-width:62ch}
+
+.layout{display:grid;grid-template-columns:184px minmax(0,1fr);gap:56px;max-width:1080px}
+.subnav{position:sticky;top:32px;align-self:start;display:flex;flex-direction:column;gap:2px}
+.subnav a{display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:8px;color:var(--ink-2);text-decoration:none;font-size:14px;position:relative}
+.subnav a:hover{color:var(--ink);background:rgba(29,28,26,.04)}
+.subnav a[aria-current="true"]{color:var(--ink);font-weight:500;background:var(--surface);box-shadow:var(--shadow)}
+.subnav a[aria-current="true"] .ic{color:var(--accent)}
+.subnav .owner-note{margin-top:18px;padding:12px;border-radius:10px;border:1px dashed var(--field);font-size:12.5px;color:var(--ink-3);line-height:1.45}
+
+/* ---------- Sections ---------- */
+.section{padding:0 0 56px;margin-bottom:48px;border-bottom:1px solid var(--line);max-width:820px}
+.section:last-child{border-bottom:0}
+.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:20px}
+.section-head h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:32px;line-height:1.1;letter-spacing:-.005em}
+.section-head p{color:var(--ink-2);margin-top:6px;max-width:58ch}
+.section-head .aside{font-size:13px;color:var(--ink-3);white-space:nowrap;display:flex;align-items:center;gap:6px;padding-bottom:3px}
+.section-head .aside.saved{color:var(--accent)}
+.sub-h{font-size:13px;font-weight:600;color:var(--ink-2);margin:28px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow)}
+.card + .card{margin-top:16px}
+.row{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px;padding:20px 24px;align-items:start}
+.row + .row{border-top:1px solid var(--line-2)}
+.row-label label,.row-label .label{font-weight:500;font-size:14.5px;display:block}
+.row-label p{color:var(--ink-3);font-size:13px;margin-top:2px;line-height:1.45}
+.row-control{min-width:0;padding-top:1px}
+
+/* ---------- Controls ---------- */
+.input{height:38px;width:100%;border:1px solid var(--field);border-radius:8px;padding:0 12px;background:#fff;transition:border-color .15s, box-shadow .15s}
+.input:hover{border-color:#C6C0B3}
+.input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.input[aria-invalid="true"]{border-color:var(--warn);box-shadow:0 0 0 3px rgba(164,68,30,.12)}
+.select{appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2388837A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+.select-sm{height:32px;font-size:13.5px;padding-left:10px}
+.input-group{display:flex;align-items:stretch;border:1px solid var(--field);border-radius:8px;background:#fff;overflow:hidden;transition:border-color .15s, box-shadow .15s}
+.input-group:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.input-group .prefix{display:flex;align-items:center;padding:0 2px 0 12px;color:var(--ink-3);background:var(--surface-2);border-right:1px solid var(--line-2);padding-right:10px;font-size:14px}
+.input-group input{border:0;height:36px;flex:1;min-width:0;padding:0 12px;outline:none;background:transparent}
+.hint{font-size:12.5px;color:var(--ink-3);margin-top:6px}
+.hint.error{color:var(--warn)}
+.input-wrap{position:relative}
+.input-wrap .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--ink-3);width:16px;height:16px;pointer-events:none}
+.input-wrap .input{padding-left:34px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:36px;padding:0 14px;border-radius:8px;border:1px solid transparent;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,box-shadow .15s;text-decoration:none}
+.btn .ic{width:16px;height:16px}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:disabled{background:#A9BDB5;cursor:not-allowed}
+.btn-secondary{background:#fff;border-color:var(--field);color:var(--ink)}
+.btn-secondary:hover{border-color:#BDB6A8;background:var(--surface-2)}
+.btn-ghost{background:transparent;color:var(--ink-2)}
+.btn-ghost:hover{background:rgba(29,28,26,.05);color:var(--ink)}
+.btn-ghost:disabled{color:var(--ink-3);opacity:.6;cursor:not-allowed;background:transparent}
+.btn-danger{background:var(--warn);color:#fff}
+.btn-danger:hover{background:#8C3818}
+.btn.danger-text{color:var(--warn)}
+.btn.danger-text:hover{background:var(--warn-soft)}
+.btn-sm{height:32px;padding:0 11px;font-size:13.5px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.icon-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:0;background:transparent;color:var(--ink-3);cursor:pointer}
+.icon-btn:hover{background:var(--warn-soft);color:var(--warn)}
+.icon-btn .ic{width:16px;height:16px}
+.link-btn{border:0;background:none;padding:0;color:var(--accent);font-weight:500;cursor:pointer;font-size:13.5px}
+.link-btn:hover{text-decoration:underline;text-underline-offset:3px}
+
+.segmented{display:inline-flex;padding:3px;background:#EFECE6;border-radius:9px;gap:2px;flex-wrap:wrap}
+.segmented label{position:relative;cursor:pointer}
+.segmented input{position:absolute;opacity:0;inset:0;cursor:pointer;margin:0}
+.segmented span{display:block;padding:5px 14px;border-radius:7px;font-size:13.5px;color:var(--ink-2);font-weight:500;transition:background .15s,color .15s}
+.segmented input:checked + span{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(29,28,26,.1),0 0 0 1px rgba(29,28,26,.04)}
+.segmented input:focus-visible + span{outline:2px solid var(--accent);outline-offset:1px}
+
+.switch{position:relative;width:36px;height:20px;border-radius:999px;border:0;background:#D6D1C6;cursor:pointer;flex:none;padding:0;transition:background .18s}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .18s cubic-bezier(.3,.7,.4,1)}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{transform:translateX(16px)}
+.switch:disabled{opacity:.4;cursor:not-allowed}
+
+.logo-control{display:flex;align-items:center;gap:16px}
+.logo-tile{width:56px;height:56px;border-radius:14px;background:var(--accent);color:#fff;display:grid;place-items:center;font-family:"Instrument Serif",Georgia,serif;font-size:30px;flex:none;overflow:hidden}
+.logo-tile img{width:100%;height:100%;object-fit:cover}
+
+.card-foot{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:14px 24px;border-top:1px solid var(--line-2);background:var(--surface-2);border-radius:0 0 var(--radius) var(--radius)}
+.card-foot.is-dirty{position:sticky;bottom:0;z-index:2;box-shadow:0 -8px 20px -12px rgba(29,28,26,.18)}
+.card-foot .dirty{margin-right:auto;font-size:13px;color:var(--ink-3);display:flex;align-items:center;gap:8px}
+.card-foot .dirty.on{color:var(--amber)}
+.card-foot .dirty.on::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--amber)}
+
+/* ---------- Notifications ---------- */
+.notice{display:flex;gap:10px;align-items:flex-start;padding:14px 24px;font-size:13.5px;color:var(--ink-2);border-bottom:1px solid var(--line-2)}
+.notice .ic{color:var(--accent);margin-top:1px;width:16px;height:16px}
+.matrix{width:100%;border-collapse:collapse}
+.matrix th{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);text-align:center;padding:14px 8px 10px;width:92px}
+.matrix th:first-child{text-align:left;padding-left:24px;width:auto}
+.matrix th small{display:block;text-transform:none;letter-spacing:0;font-weight:400;font-size:11.5px;margin-top:2px}
+.matrix td{padding:12px 8px;border-top:1px solid var(--line-2);text-align:center;vertical-align:middle}
+.matrix td:first-child{text-align:left;padding-left:24px;font-size:14px}
+.matrix td .switch{display:inline-block;vertical-align:middle}
+.matrix tr.group td{background:var(--surface-2);font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;padding-top:9px;padding-bottom:9px}
+.time-range{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.time-range .input{width:136px}
+.time-range[hidden]{display:none}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+.check input{width:16px;height:16px;accent-color:var(--accent);margin:0}
+.switch-line{display:flex;align-items:center;gap:12px;font-size:14px}
+
+/* ---------- Members ---------- */
+.invite-form{padding:20px 24px}
+.invite-grid{display:grid;grid-template-columns:minmax(0,1fr) 140px auto;gap:8px}
+.roles-help{border-top:1px solid var(--line-2)}
+.roles-help summary{list-style:none;cursor:pointer;padding:12px 24px;font-size:13.5px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.roles-help summary::-webkit-details-marker{display:none}
+.roles-help summary .ic{width:16px;height:16px;transition:transform .2s}
+.roles-help[open] summary .ic{transform:rotate(180deg)}
+.roles-help summary:hover{color:var(--ink)}
+.role-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line-2);border-top:1px solid var(--line-2);border-radius:0 0 var(--radius) var(--radius);overflow:hidden}
+.role-grid div{background:var(--surface-2);padding:14px 16px;font-size:13px;color:var(--ink-2);line-height:1.45}
+.role-grid strong{display:block;color:var(--ink);font-weight:600;font-size:13.5px;margin-bottom:3px}
+
+.toolbar{display:flex;gap:8px;padding:14px 16px 14px 24px;align-items:center;border-bottom:1px solid var(--line-2)}
+.toolbar .input-wrap{flex:1;max-width:300px}
+.toolbar .input{height:34px;font-size:14px}
+.toolbar select.input{width:140px;height:34px;font-size:14px}
+.toolbar .count{margin-left:auto;font-size:13px;color:var(--ink-3)}
+.mlist{list-style:none;margin:0;padding:0}
+.m-head,.m-row{display:grid;grid-template-columns:minmax(0,1fr) 140px 128px 36px;gap:16px;align-items:center;padding:0 16px 0 24px}
+.m-head{height:36px;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);border-bottom:1px solid var(--line-2)}
+.m-row{min-height:62px;padding-top:10px;padding-bottom:10px}
+.m-row + .m-row{border-top:1px solid var(--line-2)}
+.m-who{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--c,#7A7468);color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:600;flex:none;letter-spacing:.02em}
+.avatar.pending{background:transparent;border:1.5px dashed var(--field);color:var(--ink-3)}
+.avatar.pending .ic{width:15px;height:15px}
+.m-id{min-width:0;display:flex;flex-direction:column}
+.m-name{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-email{font-size:13px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.you{display:inline-block;font-size:11px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:1px}
+.role-badge{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;font-size:13.5px;font-weight:500;color:var(--ink-2)}
+.role-badge .ic{width:15px;height:15px;color:var(--accent)}
+.m-last{font-size:13.5px;color:var(--ink-2);display:flex;align-items:center;gap:7px}
+.m-act{display:flex;justify-content:flex-end}
+.m-row.pending .m-last{color:var(--ink-3)}
+.pend-actions{display:flex;align-items:center;gap:10px}
+.empty{padding:28px 24px;text-align:center;color:var(--ink-3);font-size:14px}
+.pill{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;background:#EFECE6;color:var(--ink-2)}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+
+/* ---------- Integrations ---------- */
+.intg-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.intg{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.intg-top{display:flex;gap:12px;align-items:center}
+.intg-mark{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:13px;flex:none;letter-spacing:-.01em}
+.intg h3{font-size:15px;font-weight:600;line-height:1.2}
+.status{font-size:12.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:6px}
+.status.on{color:var(--accent)}
+.status.on::before{content:"";width:6px;height:6px;border-radius:50%;background:#3E9A6E}
+.intg p{font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.intg .intg-detail{font-size:12.5px;color:var(--ink-3)}
+.intg-actions{margin-top:auto;display:flex;gap:6px;padding-top:4px}
+
+/* ---------- Billing ---------- */
+.plan{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;padding:22px 24px;align-items:start}
+.plan-kicker{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.plan-name{font-family:"Instrument Serif",Georgia,serif;font-size:34px;line-height:1.1;margin-top:4px;display:flex;align-items:baseline;gap:12px}
+.plan-name .pill{font-family:"Instrument Sans",sans-serif;vertical-align:middle}
+.plan-price{color:var(--ink-2);margin-top:4px;font-size:14px}
+.plan-next{text-align:right}
+.plan-next .amount{font-size:26px;font-weight:600;letter-spacing:-.01em;margin-top:2px}
+.plan-next .when{font-size:13px;color:var(--ink-3)}
+.plan-actions{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.usage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line-2)}
+.meter{padding:18px 24px}
+.meter + .meter{border-left:1px solid var(--line-2)}
+.meter-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13.5px}
+.meter-top span:first-child{color:var(--ink-2)}
+.meter-val{font-weight:600}
+.meter-val small{font-weight:400;color:var(--ink-3)}
+.bar{height:6px;border-radius:999px;background:#ECE8E0;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:inherit;background:var(--accent);transition:width .4s cubic-bezier(.3,.7,.4,1)}
+.bar.high i{background:var(--amber)}
+.meter .hint{margin-top:8px}
+.pay{display:flex;align-items:center;gap:14px}
+.card-brand{width:46px;height:30px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-2);display:grid;place-items:center;flex:none}
+.pay-meta{flex:1;min-width:0}
+.pay-meta strong{font-weight:500;display:block;font-size:14.5px}
+.pay-meta span{font-size:13px;color:var(--ink-3)}
+.inv{width:100%;border-collapse:collapse;font-size:14px}
+.inv th{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);text-align:left;padding:12px 12px 10px;border-bottom:1px solid var(--line-2)}
+.inv th:first-child,.inv td:first-child{padding-left:24px}
+.inv th:last-child,.inv td:last-child{padding-right:16px;text-align:right}
+.inv td{padding:13px 12px;border-top:1px solid var(--line-2)}
+.inv tr:first-child td{border-top:0}
+.inv .amt{font-variant-numeric:tabular-nums;font-weight:500}
+.inv .muted{color:var(--ink-3)}
+.inv a.dl{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:500;color:var(--accent);text-decoration:none;padding:4px 8px;border-radius:6px}
+.inv a.dl:hover{background:var(--accent-soft)}
+.inv a.dl .ic{width:15px;height:15px}
+
+/* ---------- Dialog & toast ---------- */
+dialog{border:0;padding:0;border-radius:14px;width:min(460px,calc(100vw - 32px));background:var(--surface);color:var(--ink);box-shadow:0 24px 60px rgba(29,28,26,.22),0 0 0 1px rgba(29,28,26,.06)}
+dialog::backdrop{background:rgba(29,28,26,.38)}
+dialog[open]{animation:pop .18s cubic-bezier(.3,.7,.4,1)}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
+.dlg-body{padding:22px 24px 8px}
+.dlg-body h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;font-size:26px;line-height:1.15}
+.dlg-body p{color:var(--ink-2);margin-top:8px;font-size:14.5px}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;padding:18px 24px 20px}
+.stepper{display:inline-flex;align-items:center;border:1px solid var(--field);border-radius:9px;margin-top:16px;overflow:hidden}
+.stepper button{width:40px;height:40px;border:0;background:var(--surface-2);font-size:18px;cursor:pointer;color:var(--ink-2)}
+.stepper button:hover{background:#EFECE6}
+.stepper button:disabled{opacity:.4;cursor:not-allowed}
+.stepper output{min-width:64px;text-align:center;font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
+.calc{margin-top:16px;padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line-2);font-size:14px;display:flex;justify-content:space-between;gap:12px}
+.plan-opts{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.plan-opt{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:start;padding:14px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.plan-opt:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.plan-opt.disabled{opacity:.55;cursor:not-allowed}
+.plan-opt input{margin:3px 0 0;accent-color:var(--accent);width:16px;height:16px}
+.plan-opt strong{font-weight:600;display:block}
+.plan-opt span{font-size:13px;color:var(--ink-3)}
+.plan-opt .price{font-weight:600;font-size:14px;white-space:nowrap;color:var(--ink)}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,16px);background:var(--ink);color:#F5F3EE;border-radius:10px;padding:10px 12px 10px 16px;font-size:14px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 32px rgba(0,0,0,.2);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast .ic{width:16px;height:16px;color:#9FD2B8}
+.toast-undo{border:0;background:rgba(255,255,255,.12);color:#fff;font-weight:600;font-size:13px;padding:5px 10px;border-radius:6px;cursor:pointer}
+.toast-undo:hover{background:rgba(255,255,255,.2)}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1180px){
+  .main{padding:36px 36px 120px}
+  .layout{gap:36px;grid-template-columns:168px minmax(0,1fr)}
+  .row{grid-template-columns:200px minmax(0,1fr);gap:24px}
+}
+@media (max-width:960px){
+  .app{grid-template-columns:1fr}
+  .rail{position:fixed;inset:0 auto 0 0;width:272px;z-index:40;transform:translateX(-100%);transition:transform .22s cubic-bezier(.3,.7,.4,1);box-shadow:none}
+  body.rail-open .rail{transform:none;box-shadow:0 0 0 100vmax rgba(29,28,26,.35)}
+  .topbar{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--rail);position:sticky;top:0;z-index:30}
+  .topbar .ws-logo{width:26px;height:26px;font-size:12px;border-radius:7px}
+  .topbar strong{font-weight:600;font-size:14.5px}
+  .topbar .icon-btn{color:var(--ink-2)}
+  .topbar .icon-btn:hover{background:rgba(29,28,26,.06);color:var(--ink)}
+  .main{padding:24px 16px 120px}
+  html{scroll-padding-top:112px}
+  .layout{grid-template-columns:1fr;gap:0}
+  .subnav{flex-direction:row;overflow-x:auto;top:47px;z-index:20;background:var(--bg);margin:0 -16px 24px;padding:8px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+  .subnav::-webkit-scrollbar{display:none}
+  .subnav a{flex:none;height:34px}
+  .subnav .owner-note{display:none}
+  h1{font-size:36px}
+}
+@media (max-width:680px){
+  .page-head{margin-bottom:20px}
+  .page-head p{font-size:14.5px}
+  .section{padding-bottom:40px;margin-bottom:36px}
+  .section-head{flex-direction:column;align-items:flex-start;gap:6px}
+  .section-head h2{font-size:28px}
+  .row{grid-template-columns:1fr;gap:10px;padding:18px 16px}
+  .card-foot{padding:12px 16px}
+  .notice{padding:12px 16px}
+  .matrix th{width:58px;padding-left:4px;padding-right:4px;font-size:11px}
+  .matrix th small{display:none}
+  .matrix th:first-child,.matrix td:first-child{padding-left:16px}
+  .matrix td{padding:12px 4px}
+  .matrix td:first-child{font-size:13.5px;padding-right:8px}
+  .matrix td:last-child,.matrix th:last-child{padding-right:12px}
+  .invite-form{padding:16px}
+  .invite-grid{grid-template-columns:1fr 1fr}
+  .invite-grid .input-wrap{grid-column:1/-1}
+  .roles-help summary{padding:12px 16px}
+  .role-grid{grid-template-columns:1fr 1fr}
+  .toolbar{padding:12px 16px;flex-wrap:wrap}
+  .toolbar .input-wrap{max-width:none;flex:1 1 100%}
+  .toolbar select.input{flex:1}
+  .toolbar .count{margin-left:0}
+  .m-head{display:none}
+  .m-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"who act" "role last";gap:8px 12px;padding:14px 12px 14px 16px}
+  .m-who{grid-area:who}
+  .m-act{grid-area:act}
+  .m-role{grid-area:role;padding-left:46px}
+  .m-role .select{width:auto;min-width:120px}
+  .m-last{grid-area:last;justify-content:flex-end;font-size:12.5px}
+  .m-row.pending .m-role{font-size:13.5px}
+  .intg-grid{grid-template-columns:1fr}
+  .plan{grid-template-columns:1fr;padding:18px 16px;gap:16px}
+  .plan-next{text-align:left;padding-top:14px;border-top:1px solid var(--line-2)}
+  .usage{grid-template-columns:1fr}
+  .meter{padding:16px}
+  .meter + .meter{border-left:0;border-top:1px solid var(--line-2)}
+  .pay{flex-wrap:wrap}
+  .inv thead{display:none}
+  .inv,.inv tbody{display:block}
+  .inv tr{display:grid;grid-template-columns:1fr auto;grid-template-areas:"date amt" "num st" "dl dl";gap:2px 12px;padding:14px 16px;border-top:1px solid var(--line-2)}
+  .inv tr:first-child{border-top:0}
+  .inv td{padding:0!important;border:0;text-align:left!important}
+  .inv td:nth-child(1){grid-area:date;font-weight:500}
+  .inv td:nth-child(2){grid-area:num;font-size:13px}
+  .inv td:nth-child(3){display:none}
+  .inv td:nth-child(4){grid-area:amt;text-align:right!important}
+  .inv td:nth-child(5){grid-area:st;text-align:right!important}
+  .inv td:nth-child(6){grid-area:dl;margin-top:6px}
+  .inv a.dl{padding-left:0}
+  .toast{bottom:16px}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7.5" r="3.5"/><path d="M2.5 20.5c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.8c2.1.7 3.5 2.8 3.5 5.7"/></symbol>
+    <symbol id="i-plug" viewBox="0 0 24 24"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v4a6 6 0 0 1-12 0V8Z"/></symbol>
+    <symbol id="i-card" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/><path d="M6 15h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="2"/><path d="m22 7-10 6.5L2 7"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></symbol>
+    <symbol id="i-task" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6Z"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="m3 7 4.5 4L12 4l4.5 7L21 7l-2 12H5Z"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+  <aside class="rail" id="rail" aria-label="Workspace navigation">
+    <button class="ws-switch" type="button" aria-label="Switch workspace">
+      <span class="ws-logo" data-ws-logo>N</span>
+      <span class="ws-meta"><span class="ws-name" data-ws-name>Northwind Studio</span><span class="ws-sub" id="rail-sub">Team plan · 8 members</span></span>
+      <svg class="ic" style="color:var(--ink-3);width:16px;height:16px" aria-hidden="true"><use href="#i-chevron"/></svg>
+    </button>
+    <button class="rail-search" type="button"><svg class="ic" style="width:16px;height:16px" aria-hidden="true"><use href="#i-search"/></svg>Search<kbd>Ctrl K</kbd></button>
+    <nav class="rail-nav" aria-label="Main">
+      <a class="rail-link" href="#"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Home</a>
+      <a class="rail-link" href="#"><svg class="ic" aria-hidden="true"><use href="#i-task"/></svg>My tasks<span class="count num">14</span></a>
+      <a class="rail-link" href="#"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg>Inbox<span class="count num">3</span></a>
+    </nav>
+    <nav class="rail-nav" aria-label="Projects">
+      <div class="rail-label">Projects</div>
+      <a class="rail-link" href="#"><span class="pdot" style="background:#2E5E4E"></span>Website relaunch</a>
+      <a class="rail-link" href="#"><span class="pdot" style="background:#C08A2B"></span>Spring catalog</a>
+      <a class="rail-link" href="#"><span class="pdot" style="background:#2F6F8F"></span>Halden Coffee rebrand</a>
+      <a class="rail-link" href="#"><span class="pdot" style="background:#7A4E86"></span>Q1 hiring</a>
+    </nav>
+    <div class="rail-foot">
+      <a class="rail-link" href="#top" aria-current="page"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg>Settings</a>
+      <div class="me"><span class="avatar" style="--c:#2E5E4E">PR</span><span>Priya Raman<small>Owner</small></span></div>
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <button class="icon-btn" type="button" id="menu-btn" aria-label="Open navigation" aria-expanded="false" aria-controls="rail"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <span class="ws-logo" data-ws-logo>N</span>
+      <strong data-ws-name>Northwind Studio</strong>
+    </header>
+
+    <main class="main" id="top">
+      <div class="page-head">
+        <div class="crumb"><a href="#" data-ws-name>Northwind Studio</a><svg class="ic" style="width:14px;height:14px" aria-hidden="true"><use href="#i-chevron-right"/></svg><span>Settings</span></div>
+        <h1>Workspace settings</h1>
+        <p>Changes here apply to everyone in Northwind Studio. Your personal preferences, like theme and your own notifications, live in your account.</p>
+      </div>
+
+      <div class="layout">
+        <nav class="subnav" id="subnav" aria-label="Settings sections">
+          <a href="#profile" aria-current="true"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg>Profile</a>
+          <a href="#notifications"><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg>Notifications</a>
+          <a href="#members"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg>Members</a>
+          <a href="#integrations"><svg class="ic" aria-hidden="true"><use href="#i-plug"/></svg>Integrations</a>
+          <a href="#billing"><svg class="ic" aria-hidden="true"><use href="#i-card"/></svg>Billing</a>
+          <p class="owner-note">You're the owner, so you can change everything on this page. Admins can change everything except billing.</p>
+        </nav>
+
+        <div class="sections">
+          <!-- PROFILE -->
+          <section class="section" id="profile" aria-labelledby="profile-h">
+            <div class="section-head">
+              <div>
+                <h2 id="profile-h">Profile</h2>
+                <p>How the workspace appears to members, guests and anyone you share a link with.</p>
+              </div>
+            </div>
+            <form class="card" id="profile-form" novalidate>
+              <div class="row">
+                <div class="row-label"><label for="ws-name">Workspace name</label><p>Shown in the sidebar, emails and invites.</p></div>
+                <div class="row-control">
+                  <input class="input" id="ws-name" name="name" value="Northwind Studio" maxlength="48" required aria-describedby="name-hint">
+                  <div class="hint" id="name-hint" aria-live="polite"></div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-label"><label for="ws-slug">Workspace URL</label><p>Old links stop working if you change this.</p></div>
+                <div class="row-control">
+                  <div class="input-group"><span class="prefix">tandem.app/</span><input id="ws-slug" name="slug" value="northwind" maxlength="32" spellcheck="false" aria-describedby="slug-hint"></div>
+                  <div class="hint" id="slug-hint">Lowercase letters, numbers and hyphens.</div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-label"><span class="label">Logo</span><p>Square image, at least 128 × 128 px.</p></div>
+                <div class="row-control logo-control">
+                  <div class="logo-tile" id="logo-tile" aria-hidden="true">N</div>
+                  <div class="btn-row">
+                    <button type="button" class="btn btn-secondary btn-sm" id="logo-upload">Upload image</button>
+                    <button type="button" class="btn btn-ghost btn-sm" id="logo-remove" disabled>Remove</button>
+                    <input type="file" id="logo-file" accept="image/png,image/jpeg,image/svg+xml" hidden>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-label"><label for="ws-tz">Time zone</label><p>Used for due dates, digests and quiet hours.</p></div>
+                <div class="row-control">
+                  <select class="input select" id="ws-tz" name="tz">
+                    <option value="America/Los_Angeles" selected>(UTC−08:00) Pacific Time · Portland</option>
+                    <option value="America/Denver">(UTC−07:00) Mountain Time · Denver</option>
+                    <option value="America/Chicago">(UTC−06:00) Central Time · Chicago</option>
+                    <option value="America/New_York">(UTC−05:00) Eastern Time · New York</option>
+                    <option value="Europe/London">(UTC+00:00) London</option>
+                    <option value="Europe/Berlin">(UTC+01:00) Berlin, Warsaw</option>
+                    <option value="Asia/Kolkata">(UTC+05:30) Kolkata</option>
+                    <option value="Asia/Tokyo">(UTC+09:00) Tokyo</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-label"><span class="label" id="week-l">Week starts on</span><p>Affects calendars, timelines and workload views.</p></div>
+                <div class="row-control">
+                  <div class="segmented" role="radiogroup" aria-labelledby="week-l">
+                    <label><input type="radio" name="week" value="mon" checked><span>Monday</span></label>
+                    <label><input type="radio" name="week" value="sun"><span>Sunday</span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-label"><label for="ws-vis">New project visibility</label><p>The starting point when someone creates a project.</p></div>
+                <div class="row-control">
+                  <select class="input select" id="ws-vis" name="vis">
+                    <option value="workspace" selected>Everyone in the workspace can view</option>
+                    <option value="private">Only people added to the project</option>
+                  </select>
+                </div>
+              </div>
+              <div class="card-foot">
+                <span class="dirty" id="dirty-label"></span>
+                <button type="button" class="btn btn-ghost" id="discard-btn" disabled>Discard</button>
+                <button type="submit" class="btn btn-primary" id="save-btn" disabled>Save changes</button>
+              </div>
+            </form>
+          </section>
+
+          <!-- NOTIFICATIONS -->
+          <section class="section" id="notifications" aria-labelledby="notif-h">
+            <div class="section-head">
+              <div>
+                <h2 id="notif-h">Notifications</h2>
+                <p>Defaults for everyone who joins. Each person can still adjust their own.</p>
+              </div>
+              <span class="aside" id="notif-status" aria-live="polite">Changes save automatically</span>
+            </div>
+            <div class="card">
+              <table class="matrix" id="matrix">
+                <caption class="sr-only">Default notification channels by event</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">When</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">In-app</th>
+                    <th scope="col">Slack<small id="slack-th-note">DM</small></th>
+                  </tr>
+                </thead>
+                <tbody id="matrix-body"></tbody>
+              </table>
+            </div>
+            <div class="card">
+              <div class="row">
+                <div class="row-label"><span class="label" id="digest-l">Email digest</span><p>A roundup of activity on projects people follow.</p></div>
+                <div class="row-control">
+                  <div class="segmented" role="radiogroup" aria-labelledby="digest-l" id="digest">
+                    <label><input type="radio" name="digest" value="off"><span>Off</span></label>
+                    <label><input type="radio" name="digest" value="daily" checked><span>Daily at 8:30 AM</span></label>
+                    <label><input type="radio" name="digest" value="weekly"><span>Mondays</span></label>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-label"><span class="label" id="quiet-l">Quiet hours</span><p>Hold email and Slack alerts. In-app notifications still collect.</p></div>
+                <div class="row-control">
+                  <div class="switch-line"><button type="button" class="switch" role="switch" aria-checked="true" id="quiet-switch" aria-labelledby="quiet-l"></button><span id="quiet-text">On, 7:00 PM to 8:00 AM</span></div>
+                  <div class="time-range" id="quiet-range">
+                    <label class="sr-only" for="quiet-from">From</label>
+                    <input class="input" type="time" id="quiet-from" value="19:00">
+                    <span style="color:var(--ink-3);font-size:13.5px">to</span>
+                    <label class="sr-only" for="quiet-to">To</label>
+                    <input class="input" type="time" id="quiet-to" value="08:00">
+                    <label class="check" style="margin-left:6px"><input type="checkbox" id="quiet-weekend" checked>All weekend</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MEMBERS -->
+          <section class="section" id="members" aria-labelledby="members-h">
+            <div class="section-head">
+              <div>
+                <h2 id="members-h">Members and roles</h2>
+                <p id="seat-summary">8 of 12 seats used. Guests are free and don't take a seat.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <form class="invite-form" id="invite-form" novalidate>
+                <label for="invite-emails" class="label" style="font-weight:500;font-size:14.5px;display:block;margin-bottom:8px">Invite people</label>
+                <div class="invite-grid">
+                  <div class="input-wrap">
+                    <svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg>
+                    <input class="input" id="invite-emails" type="text" inputmode="email" autocomplete="off" placeholder="name@company.com, another@company.com" aria-describedby="invite-hint">
+                  </div>
+                  <label class="sr-only" for="invite-role">Role for new people</label>
+                  <select class="input select" id="invite-role">
+                    <option>Member</option>
+                    <option>Admin</option>
+                    <option>Guest</option>
+                  </select>
+                  <button class="btn btn-primary" type="submit"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg>Send invites</button>
+                </div>
+                <div class="hint" id="invite-hint" aria-live="polite">Separate several addresses with commas. Invites expire after 14 days.</div>
+              </form>
+              <details class="roles-help">
+                <summary><svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg>What each role can do</summary>
+                <div class="role-grid">
+                  <div><strong>Owner</strong>Everything, including billing and deleting the workspace. One per workspace.</div>
+                  <div><strong>Admin</strong>Manage members, roles and integrations. Sees every project.</div>
+                  <div><strong>Member</strong>Create projects and work in any project shared with the workspace.</div>
+                  <div><strong>Guest</strong>Only the projects they're added to. Free, no seat needed.</div>
+                </div>
+              </details>
+            </div>
+
+            <div class="card">
+              <div class="toolbar">
+                <div class="input-wrap">
+                  <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+                  <label class="sr-only" for="member-search">Search members</label>
+                  <input class="input" id="member-search" type="search" placeholder="Search by name or email">
+                </div>
+                <label class="sr-only" for="role-filter">Filter by role</label>
+                <select class="input select" id="role-filter">
+                  <option value="all">All roles</option>
+                  <option>Owner</option>
+                  <option>Admin</option>
+                  <option>Member</option>
+                  <option>Guest</option>
+                </select>
+                <span class="count num" id="member-count"></span>
+              </div>
+              <div class="m-head" aria-hidden="true"><span>Member</span><span>Role</span><span>Last active</span><span></span></div>
+              <ul class="mlist" id="member-list" aria-label="Members"></ul>
+            </div>
+
+            <div class="sub-h" id="pending-h"><span>Pending invites</span></div>
+            <div class="card" id="pending-card">
+              <ul class="mlist" id="invite-list" aria-labelledby="pending-h"></ul>
+            </div>
+          </section>
+
+          <!-- INTEGRATIONS -->
+          <section class="section" id="integrations" aria-labelledby="intg-h">
+            <div class="section-head">
+              <div>
+                <h2 id="intg-h">Integrations</h2>
+                <p>Connect the tools your team already uses. Connections apply to the whole workspace.</p>
+              </div>
+              <span class="aside num" id="intg-count">3 connected</span>
+            </div>
+            <ul class="intg-grid" id="intg-grid"></ul>
+          </section>
+
+          <!-- BILLING -->
+          <section class="section" id="billing" aria-labelledby="billing-h">
+            <div class="section-head">
+              <div>
+                <h2 id="billing-h">Billing</h2>
+                <p>Your plan, what you've used this cycle and past invoices.</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="plan">
+                <div>
+                  <div class="plan-kicker">Current plan</div>
+                  <div class="plan-name"><span id="plan-name">Team</span><span class="pill ok">Monthly</span></div>
+                  <div class="plan-price num" id="plan-price">$12 per seat each month · 12 seats</div>
+                </div>
+                <div class="plan-next">
+                  <div class="plan-kicker">Next invoice</div>
+                  <div class="amount num" id="next-amount">$144.00</div>
+                  <div class="when">Jan 1, 2027 · Visa ending 7731</div>
+                </div>
+                <div class="plan-actions">
+                  <button class="btn btn-primary btn-sm" type="button" id="open-plan">Change plan</button>
+                  <button class="btn btn-secondary btn-sm" type="button" id="open-seats">Add or remove seats</button>
+                </div>
+              </div>
+              <div class="usage" id="usage"></div>
+            </div>
+
+            <div class="card">
+              <div class="row">
+                <div class="row-label"><span class="label">Payment method</span><p>Charged on the 1st of each month.</p></div>
+                <div class="row-control">
+                  <div class="pay">
+                    <span class="card-brand" aria-hidden="true"><svg class="ic"><use href="#i-card"/></svg></span>
+                    <div class="pay-meta"><strong>Visa ending 7731</strong><span>Expires 08/2028 · Priya Raman</span></div>
+                    <button class="btn btn-secondary btn-sm" type="button" data-toast="Card details open in a secure Stripe window.">Update</button>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="row-label"><label for="bill-email">Billing email</label><p>Invoices and receipts go here.</p></div>
+                <div class="row-control">
+                  <div class="btn-row" style="flex-wrap:nowrap">
+                    <input class="input" id="bill-email" type="email" value="accounts@northwind.studio">
+                    <button class="btn btn-secondary" type="button" id="bill-email-save">Save</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-h"><span>Invoices</span><span style="font-weight:400;color:var(--ink-3)">Billed to Northwind Studio LLC · Portland, OR</span></div>
+            <div class="card">
+              <table class="inv">
+                <thead><tr><th scope="col">Date</th><th scope="col">Invoice</th><th scope="col">Seats</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Download</span></th></tr></thead>
+                <tbody id="inv-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- Remove member dialog -->
+<dialog id="remove-dialog" aria-labelledby="remove-title">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h2 id="remove-title">Remove member?</h2>
+      <p id="remove-copy"></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-secondary" value="cancel" autofocus>Cancel</button>
+      <button class="btn btn-danger" value="confirm">Remove member</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Seats dialog -->
+<dialog id="seats-dialog" aria-labelledby="seats-title">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h2 id="seats-title">Seats</h2>
+      <p id="seats-copy">Members and Admins each use a seat. You can't go below the seats you're using.</p>
+      <div class="stepper">
+        <button type="button" id="seat-minus" aria-label="Remove a seat">−</button>
+        <output id="seat-out" aria-live="polite">12</output>
+        <button type="button" id="seat-plus" aria-label="Add a seat">+</button>
+      </div>
+      <div class="calc"><span>New monthly total</span><strong class="num" id="seat-total">$144.00</strong></div>
+      <p class="hint" id="seat-note">Changes are prorated on your next invoice.</p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-secondary" value="cancel">Cancel</button>
+      <button class="btn btn-primary" value="confirm">Update seats</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- Plan dialog -->
+<dialog id="plan-dialog" aria-labelledby="plan-title">
+  <form method="dialog">
+    <div class="dlg-body">
+      <h2 id="plan-title">Change plan</h2>
+      <p>Prices are per seat each month. Guests are free on every plan.</p>
+      <div class="plan-opts" id="plan-opts"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn btn-secondary" value="cancel">Cancel</button>
+      <button class="btn btn-primary" value="confirm" id="plan-confirm">Keep Team</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ic = (n, cls = '') => `<svg class="ic ${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const money = n => '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const initials = name => name.trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
+
+  /* ---------- Toast ---------- */
+  let toastTimer;
+  function toast(msg, undo) {
+    const t = $('#toast');
+    t.innerHTML = ic('check') + `<span>${esc(msg)}</span>` + (undo ? '<button type="button" class="toast-undo">Undo</button>' : '');
+    t.classList.add('show');
+    const hide = () => t.classList.remove('show');
+    if (undo) $('.toast-undo', t).addEventListener('click', () => { undo(); hide(); });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hide, undo ? 6000 : 3200);
+  }
+  $$('[data-toast]').forEach(b => b.addEventListener('click', () => toast(b.dataset.toast)));
+
+  /* ---------- State ---------- */
+  const PLANS = {
+    Starter: {price: 0, blurb: 'Up to 5 members and 3 active projects', max: 5},
+    Team: {price: 12, blurb: 'Unlimited projects, automations, integrations'},
+    Business: {price: 20, blurb: 'Adds SSO, audit log and advanced permissions'}
+  };
+  const state = {
+    plan: 'Team',
+    seats: 12,
+    slackDefault: true,
+    members: [
+      {id: 1, name: 'Priya Raman', email: 'priya@northwind.studio', role: 'Owner', last: 'Active now', you: true, c: '#2E5E4E', projects: 11},
+      {id: 2, name: 'Marcus Oyelaran', email: 'marcus@northwind.studio', role: 'Admin', last: '12 min ago', c: '#8A4B2A', projects: 9},
+      {id: 3, name: 'Aisha Bello', email: 'aisha@northwind.studio', role: 'Admin', last: '1 hour ago', c: '#5B4B8A', projects: 7},
+      {id: 4, name: 'Hana Kobayashi', email: 'hana@northwind.studio', role: 'Member', last: '3 hours ago', c: '#2F6F8F', projects: 5},
+      {id: 5, name: 'Diego Fernández', email: 'diego@northwind.studio', role: 'Member', last: 'Yesterday', c: '#A0661A', projects: 6},
+      {id: 6, name: 'Elena Volkova', email: 'elena@northwind.studio', role: 'Member', last: 'Yesterday', c: '#7A5A3A', projects: 4},
+      {id: 7, name: 'Tomasz Wiśniewski', email: 'tomasz@northwind.studio', role: 'Member', last: '4 days ago', c: '#476B3A', projects: 3},
+      {id: 8, name: 'Sam Whitaker', email: 'sam@whitaker.design', role: 'Guest', last: 'Dec 2', c: '#8A8172', projects: 1}
+    ],
+    invites: [
+      {email: 'jordan.lee@northwind.studio', role: 'Member', sent: 'Sent 2 days ago'},
+      {email: 'mia@hollowpine.co', role: 'Guest', sent: 'Sent Dec 3'}
+    ]
+  };
+  let nextId = 100;
+  const seatUse = () => state.members.filter(m => m.role !== 'Guest').length + state.invites.filter(i => i.role !== 'Guest').length;
+
+  /* ---------- Profile ---------- */
+  const form = $('#profile-form');
+  const nameIn = $('#ws-name'), slugIn = $('#ws-slug');
+  let logoData = null, savedLogo = null;
+  const snapshot = () => JSON.stringify({...Object.fromEntries(new FormData(form)), logo: logoData});
+  let saved = snapshot();
+  let savedValues = Object.fromEntries(new FormData(form));
+
+  function paintLogo() {
+    const n = initials(nameIn.value || 'W').slice(0, 1) || 'W';
+    const tile = $('#logo-tile');
+    tile.innerHTML = logoData ? `<img src="${logoData}" alt="">` : esc(n);
+    $('#logo-remove').disabled = !logoData;
+  }
+  function paintWorkspace(name, logo) {
+    $$('[data-ws-name]').forEach(el => el.textContent = name);
+    $$('[data-ws-logo]').forEach(el => el.innerHTML = logo ? `<img src="${logo}" alt="">` : esc(initials(name).slice(0, 1)));
+    document.title = `Workspace settings · ${name} · Tandem`;
+  }
+  function checkDirty() {
+    const dirty = snapshot() !== saved;
+    $('#save-btn').disabled = !dirty;
+    $('#discard-btn').disabled = !dirty;
+    const lbl = $('#dirty-label');
+    lbl.textContent = dirty ? 'Unsaved changes' : '';
+    lbl.classList.toggle('on', dirty);
+    lbl.parentElement.classList.toggle('is-dirty', dirty);
+  }
+  form.addEventListener('input', e => {
+    if (e.target === slugIn) {
+      const pos = slugIn.selectionStart;
+      slugIn.value = slugIn.value.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9-]/g, '');
+      slugIn.setSelectionRange(pos, pos);
+      $('#slug-hint').textContent = slugIn.value ? `People will find you at tandem.app/${slugIn.value}` : 'Lowercase letters, numbers and hyphens.';
+      $('#slug-hint').classList.remove('error');
+    }
+    if (e.target === nameIn) { nameIn.removeAttribute('aria-invalid'); $('#name-hint').textContent = ''; paintLogo(); }
+    checkDirty();
+  });
+  form.addEventListener('change', checkDirty);
+  $('#logo-upload').addEventListener('click', () => $('#logo-file').click());
+  $('#logo-file').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) { toast('That image is over 2 MB. Try a smaller one.'); return; }
+    const r = new FileReader();
+    r.onload = () => { logoData = r.result; paintLogo(); checkDirty(); };
+    r.readAsDataURL(f);
+    e.target.value = '';
+  });
+  $('#logo-remove').addEventListener('click', () => { logoData = null; paintLogo(); checkDirty(); });
+  $('#discard-btn').addEventListener('click', () => {
+    for (const [k, v] of Object.entries(savedValues)) {
+      const el = form.elements[k];
+      if (el instanceof RadioNodeList) [...el].forEach(r => r.checked = r.value === v); else el.value = v;
+    }
+    logoData = savedLogo;
+    nameIn.removeAttribute('aria-invalid'); $('#name-hint').textContent = '';
+    $('#slug-hint').textContent = 'Lowercase letters, numbers and hyphens.';
+    $('#slug-hint').classList.remove('error');
+    paintLogo(); checkDirty();
+  });
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!nameIn.value.trim()) {
+      nameIn.setAttribute('aria-invalid', 'true');
+      $('#name-hint').textContent = 'Give the workspace a name.';
+      $('#name-hint').className = 'hint error';
+      nameIn.focus();
+      return;
+    }
+    if (slugIn.value.length < 3) {
+      $('#slug-hint').textContent = 'Use at least 3 characters.';
+      $('#slug-hint').classList.add('error');
+      slugIn.focus();
+      return;
+    }
+    nameIn.value = nameIn.value.trim();
+    saved = snapshot();
+    savedValues = Object.fromEntries(new FormData(form));
+    savedLogo = logoData;
+    paintWorkspace(nameIn.value, logoData);
+    checkDirty();
+    toast('Workspace profile saved');
+  });
+
+  /* ---------- Notifications ---------- */
+  const EVENTS = [
+    {group: 'Tasks'},
+    {id: 'assigned', name: 'A task is assigned to me', email: true, app: true, slack: true},
+    {id: 'mention', name: 'Someone @mentions me', email: true, app: true, slack: true},
+    {id: 'comment', name: 'New comment on a task I follow', email: false, app: true, slack: false},
+    {id: 'status', name: 'A task I follow changes status', email: false, app: true, slack: false},
+    {id: 'due', name: 'One of my tasks is due tomorrow', email: true, app: true, slack: true},
+    {group: 'Projects and people'},
+    {id: 'update', name: 'A project status update is posted', email: true, app: true, slack: false},
+    {id: 'joined', name: 'Someone joins the workspace', email: false, app: true, slack: false}
+  ];
+  const CH = [['email', 'Email'], ['app', 'In-app'], ['slack', 'Slack']];
+  let statusTimer;
+  function flashSaved() {
+    const s = $('#notif-status');
+    s.innerHTML = ic('check') + 'Saved';
+    s.classList.add('saved');
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => { s.textContent = 'Changes save automatically'; s.classList.remove('saved'); }, 2200);
+  }
+  function renderMatrix() {
+    const slackOn = INTEGRATIONS.find(i => i.id === 'slack').connected;
+    $('#slack-th-note').textContent = slackOn ? 'DM' : 'Not connected';
+    $('#matrix-body').innerHTML = EVENTS.map(ev => ev.group
+      ? `<tr class="group"><td colspan="4">${esc(ev.group)}</td></tr>`
+      : `<tr><td>${esc(ev.name)}</td>${CH.map(([k, label]) => {
+          const off = k === 'slack' && !slackOn;
+          const on = ev[k] && !off;
+          return `<td><button type="button" class="switch" role="switch" aria-checked="${on}" aria-label="${label}: ${esc(ev.name)}" data-ev="${ev.id}" data-ch="${k}"${off ? ' disabled title="Connect Slack in Integrations to use this"' : ''}></button></td>`;
+        }).join('')}</tr>`).join('');
+  }
+  $('#matrix-body').addEventListener('click', e => {
+    const b = e.target.closest('.switch');
+    if (!b || b.disabled) return;
+    const ev = EVENTS.find(x => x.id === b.dataset.ev);
+    ev[b.dataset.ch] = !ev[b.dataset.ch];
+    b.setAttribute('aria-checked', ev[b.dataset.ch]);
+    flashSaved();
+  });
+  $('#digest').addEventListener('change', flashSaved);
+  const fmtTime = v => { const [h, m] = v.split(':').map(Number); const ap = h >= 12 ? 'PM' : 'AM'; return `${((h + 11) % 12) + 1}:${String(m).padStart(2, '0')} ${ap}`; };
+  function paintQuiet() {
+    const on = $('#quiet-switch').getAttribute('aria-checked') === 'true';
+    $('#quiet-range').hidden = !on;
+    $('#quiet-text').textContent = on ? `On, ${fmtTime($('#quiet-from').value || '19:00')} to ${fmtTime($('#quiet-to').value || '08:00')}${$('#quiet-weekend').checked ? ' and weekends' : ''}` : 'Off';
+  }
+  $('#quiet-switch').addEventListener('click', e => {
+    const b = e.currentTarget;
+    b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
+    paintQuiet(); flashSaved();
+  });
+  ['quiet-from', 'quiet-to', 'quiet-weekend'].forEach(id => $('#' + id).addEventListener('change', () => { paintQuiet(); flashSaved(); }));
+
+  /* ---------- Members ---------- */
+  const ROLES = ['Admin', 'Member', 'Guest'];
+  function renderMembers() {
+    const q = $('#member-search').value.trim().toLowerCase();
+    const rf = $('#role-filter').value;
+    const list = state.members.filter(m => (!q || m.name.toLowerCase().includes(q) || m.email.toLowerCase().includes(q)) && (rf === 'all' || m.role === rf));
+    $('#member-count').textContent = (q || rf !== 'all') ? `${list.length} of ${state.members.length}` : `${state.members.length} people`;
+    $('#member-list').innerHTML = list.length ? list.map(m => `
+      <li class="m-row">
+        <div class="m-who">
+          <span class="avatar" style="--c:${m.c}" aria-hidden="true">${esc(initials(m.name))}</span>
+          <span class="m-id"><span class="m-name">${esc(m.name)}${m.you ? '<span class="you">You</span>' : ''}</span><span class="m-email">${esc(m.email)}</span></span>
+        </div>
+        <div class="m-role">${m.role === 'Owner'
+          ? `<span class="role-badge">${ic('crown')}Owner</span>`
+          : `<select class="input select select-sm" data-role="${m.id}" aria-label="Role for ${esc(m.name)}">${ROLES.map(r => `<option${r === m.role ? ' selected' : ''}>${r}</option>`).join('')}</select>`}</div>
+        <div class="m-last">${esc(m.last)}</div>
+        <div class="m-act">${m.role === 'Owner' ? '' : `<button type="button" class="icon-btn" data-remove="${m.id}" aria-label="Remove ${esc(m.name)}" title="Remove from workspace">${ic('trash')}</button>`}</div>
+      </li>`).join('')
+      : `<li class="empty">No one matches “${esc(q || rf)}”. <button type="button" class="link-btn" id="clear-filter">Clear search</button></li>`;
+    const cf = $('#clear-filter');
+    if (cf) cf.addEventListener('click', () => { $('#member-search').value = ''; $('#role-filter').value = 'all'; renderMembers(); });
+
+    $('#pending-h').hidden = $('#pending-card').hidden = state.invites.length === 0;
+    $('#pending-h span').textContent = `Pending invites · ${state.invites.length}`;
+    $('#invite-list').innerHTML = state.invites.map((inv, i) => `
+      <li class="m-row pending">
+        <div class="m-who">
+          <span class="avatar pending" aria-hidden="true">${ic('mail')}</span>
+          <span class="m-id"><span class="m-name">${esc(inv.email)}</span><span class="m-email">${esc(inv.sent)}</span></span>
+        </div>
+        <div class="m-role"><span class="pill">${esc(inv.role)}</span></div>
+        <div class="m-last pend-actions"><button type="button" class="link-btn" data-resend="${i}">Resend</button></div>
+        <div class="m-act"><button type="button" class="icon-btn" data-revoke="${i}" aria-label="Revoke invite for ${esc(inv.email)}" title="Revoke invite">${ic('x')}</button></div>
+      </li>`).join('');
+    renderSeats();
+  }
+  function renderSeats() {
+    const used = seatUse();
+    const left = state.seats - used;
+    $('#seat-summary').textContent = `${used} of ${state.seats} seats used${left > 0 ? `, ${left} open` : ''}. Guests are free and don't take a seat.`;
+    $('#rail-sub').textContent = `${state.plan} plan · ${state.members.length} members`;
+    renderBilling();
+  }
+  $('#member-search').addEventListener('input', renderMembers);
+  $('#role-filter').addEventListener('change', renderMembers);
+
+  $('#member-list').addEventListener('change', e => {
+    const sel = e.target.closest('[data-role]');
+    if (!sel) return;
+    const m = state.members.find(x => x.id === +sel.dataset.role);
+    const prev = m.role, next = sel.value;
+    if (prev === 'Guest' && next !== 'Guest' && seatUse() >= state.seats) {
+      sel.value = prev;
+      toast(`No open seats. Add a seat in Billing to make ${m.name.split(' ')[0]} a ${next}.`);
+      return;
+    }
+    m.role = next;
+    renderMembers();
+    toast(`${m.name} is now ${next === 'Admin' ? 'an' : 'a'} ${next}`, () => { m.role = prev; renderMembers(); });
+  });
+
+  let pendingRemove = null;
+  $('#member-list').addEventListener('click', e => {
+    const b = e.target.closest('[data-remove]');
+    if (!b) return;
+    pendingRemove = state.members.find(x => x.id === +b.dataset.remove);
+    const first = pendingRemove.name.split(' ')[0];
+    $('#remove-title').textContent = `Remove ${pendingRemove.name}?`;
+    $('#remove-copy').textContent = `${first} loses access to Northwind Studio and its ${pendingRemove.projects} project${pendingRemove.projects === 1 ? '' : 's'} right away. Tasks assigned to ${first} stay put so you can hand them off.${pendingRemove.role !== 'Guest' ? ' Their seat opens up for someone else.' : ''}`;
+    $('#remove-dialog').showModal();
+  });
+  $('#remove-dialog').addEventListener('close', () => {
+    if ($('#remove-dialog').returnValue !== 'confirm' || !pendingRemove) return;
+    const m = pendingRemove, idx = state.members.indexOf(m);
+    state.members.splice(idx, 1);
+    pendingRemove = null;
+    renderMembers();
+    toast(`${m.name} was removed`, () => { state.members.splice(idx, 0, m); renderMembers(); });
+  });
+
+  $('#invite-list').addEventListener('click', e => {
+    const rs = e.target.closest('[data-resend]'), rv = e.target.closest('[data-revoke]');
+    if (rs) {
+      const inv = state.invites[+rs.dataset.resend];
+      inv.sent = 'Resent just now';
+      renderMembers();
+      toast(`Invite resent to ${inv.email}`);
+    }
+    if (rv) {
+      const i = +rv.dataset.revoke, inv = state.invites[i];
+      state.invites.splice(i, 1);
+      renderMembers();
+      toast(`Invite for ${inv.email} revoked`, () => { state.invites.splice(i, 0, inv); renderMembers(); });
+    }
+  });
+
+  $('#invite-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const input = $('#invite-emails'), hint = $('#invite-hint');
+    const role = $('#invite-role').value;
+    const raw = input.value.split(/[\s,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+    const setErr = msg => { hint.textContent = msg; hint.className = 'hint error'; input.setAttribute('aria-invalid', 'true'); input.focus(); };
+    if (!raw.length) return setErr('Enter at least one email address.');
+    const bad = raw.filter(s => !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(s));
+    if (bad.length) return setErr(`Check ${bad.length === 1 ? 'this address' : 'these addresses'}: ${bad.join(', ')}`);
+    const known = new Set([...state.members.map(m => m.email), ...state.invites.map(i => i.email)]);
+    const dupes = raw.filter(s => known.has(s));
+    const fresh = [...new Set(raw.filter(s => !known.has(s)))];
+    if (!fresh.length) return setErr(dupes.length === 1 ? `${dupes[0]} is already in the workspace or invited.` : 'Everyone on that list is already in the workspace or invited.');
+    const left = state.seats - seatUse();
+    if (role !== 'Guest' && fresh.length > left) return setErr(left <= 0 ? `No open seats. Add seats in Billing, or invite them as Guests.` : `Only ${left} seat${left === 1 ? '' : 's'} open. Add seats in Billing, or invite some as Guests.`);
+    fresh.forEach(email => state.invites.unshift({email, role, sent: 'Sent just now'}));
+    input.value = '';
+    input.removeAttribute('aria-invalid');
+    hint.className = 'hint';
+    hint.textContent = dupes.length ? `Skipped ${dupes.join(', ')}: already in the workspace or invited.` : 'Separate several addresses with commas. Invites expire after 14 days.';
+    renderMembers();
+    toast(fresh.length === 1 ? `Invite sent to ${fresh[0]}` : `${fresh.length} invites sent`);
+  });
+  $('#invite-emails').addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); const h = $('#invite-hint'); if (h.classList.contains('error')) { h.className = 'hint'; h.textContent = 'Separate several addresses with commas. Invites expire after 14 days.'; } });
+
+  /* ---------- Integrations ---------- */
+  const MARK = {slack: 'S', github: 'GH', figma: 'F', gcal: 'GC', drive: 'GD', zapier: 'Z'};
+  const INTEGRATIONS = [
+    {id: 'slack', name: 'Slack', bg: '#4A154B', connected: true, desc: 'Get task alerts as DMs, post project updates to channels and reply to comments without leaving Slack.', detail: 'Updates post to #studio-updates · Connected by Marcus Oyelaran'},
+    {id: 'github', name: 'GitHub', bg: '#24292F', connected: true, desc: 'Link pull requests to tasks. Tasks move to Done when the PR merges.', detail: '4 repositories in northwind-studio · Connected by Aisha Bello'},
+    {id: 'figma', name: 'Figma', bg: '#1E1E1E', connected: true, desc: 'Paste a Figma link into a task to embed a live frame that updates with the file.', detail: '27 frames embedded · Connected by Hana Kobayashi'},
+    {id: 'gcal', name: 'Google Calendar', bg: '#1A73E8', connected: false, desc: 'Put due dates and milestones on a shared calendar everyone can subscribe to.'},
+    {id: 'drive', name: 'Google Drive', bg: '#188038', connected: false, desc: 'Attach Docs, Sheets and files to tasks with previews and the right sharing.'},
+    {id: 'zapier', name: 'Zapier', bg: '#E8590C', connected: false, desc: 'Create tasks from forms, emails or spreadsheets and send updates to other apps.'}
+  ];
+  function renderIntegrations() {
+    $('#intg-count').textContent = `${INTEGRATIONS.filter(i => i.connected).length} of ${INTEGRATIONS.length} connected`;
+    $('#intg-grid').innerHTML = INTEGRATIONS.map(x => `
+      <li class="intg">
+        <div class="intg-top">
+          <span class="intg-mark" style="background:${x.bg}" aria-hidden="true">${MARK[x.id]}</span>
+          <div><h3>${esc(x.name)}</h3><span class="status ${x.connected ? 'on' : ''}">${x.busy ? 'Connecting…' : x.connected ? 'Connected' : 'Not connected'}</span></div>
+        </div>
+        <p>${esc(x.desc)}</p>
+        ${x.connected ? `<p class="intg-detail">${esc(x.detail)}</p>` : ''}
+        <div class="intg-actions">${x.connected
+          ? `<button type="button" class="btn btn-ghost btn-sm danger-text" data-disconnect="${x.id}">Disconnect</button>`
+          : `<button type="button" class="btn btn-secondary btn-sm" data-connect="${x.id}"${x.busy ? ' disabled' : ''}>${ic('plus')}${x.busy ? 'Connecting…' : 'Connect'}</button>`}</div>
+      </li>`).join('');
+  }
+  $('#intg-grid').addEventListener('click', e => {
+    const c = e.target.closest('[data-connect]'), d = e.target.closest('[data-disconnect]');
+    if (c) {
+      const x = INTEGRATIONS.find(i => i.id === c.dataset.connect);
+      x.busy = true; renderIntegrations();
+      setTimeout(() => {
+        x.busy = false; x.connected = true;
+        x.detail = x.detail || 'Connected by Priya Raman just now';
+        renderIntegrations(); if (x.id === 'slack') renderMatrix();
+        toast(`${x.name} connected`);
+      }, 900);
+    }
+    if (d) {
+      const x = INTEGRATIONS.find(i => i.id === d.dataset.disconnect);
+      x.connected = false;
+      renderIntegrations(); if (x.id === 'slack') renderMatrix();
+      toast(`${x.name} disconnected`, () => { x.connected = true; renderIntegrations(); if (x.id === 'slack') renderMatrix(); });
+    }
+  });
+
+  /* ---------- Billing ---------- */
+  const INVOICES = [
+    {date: 'Dec 1, 2026', no: 'TND-24816', seats: 12, amt: 144},
+    {date: 'Nov 1, 2026', no: 'TND-23907', seats: 11, amt: 132},
+    {date: 'Oct 1, 2026', no: 'TND-22981', seats: 10, amt: 120},
+    {date: 'Sep 1, 2026', no: 'TND-22044', seats: 10, amt: 120},
+    {date: 'Aug 1, 2026', no: 'TND-21136', seats: 8, amt: 96},
+    {date: 'Jul 1, 2026', no: 'TND-20219', seats: 8, amt: 96}
+  ];
+  $('#inv-body').innerHTML = INVOICES.map(v => `
+    <tr>
+      <td>${v.date}</td>
+      <td class="muted num">${v.no}</td>
+      <td class="muted num">${v.seats} seats</td>
+      <td class="amt">${money(v.amt)}</td>
+      <td class="muted">Paid</td>
+      <td><a class="dl" href="#" data-inv="${v.no}">${ic('download')}PDF<span class="sr-only"> for ${v.no}</span></a></td>
+    </tr>`).join('');
+  $('#inv-body').addEventListener('click', e => {
+    const a = e.target.closest('[data-inv]');
+    if (!a) return;
+    e.preventDefault();
+    toast(`Downloading ${a.dataset.inv}.pdf`);
+  });
+
+  function meter(label, val, max, unit, hint) {
+    const pct = Math.min(100, Math.round(val / max * 100));
+    return `<div class="meter">
+      <div class="meter-top"><span>${label}</span><span class="meter-val num">${val.toLocaleString('en-US')}${unit} <small>of ${max.toLocaleString('en-US')}${unit}</small></span></div>
+      <div class="bar${pct >= 85 ? ' high' : ''}" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${val}"><i style="width:${pct}%"></i></div>
+      <div class="hint">${hint}</div>
+    </div>`;
+  }
+  function renderBilling() {
+    const p = PLANS[state.plan];
+    const used = seatUse();
+    $('#plan-name').textContent = state.plan;
+    $('#plan-price').textContent = p.price ? `$${p.price} per seat each month · ${state.seats} seats` : `Free · up to ${p.max} members`;
+    $('#next-amount').textContent = money(p.price * state.seats);
+    const left = state.seats - used;
+    const storageMax = state.seats * 10, runsMax = state.seats * 500;
+    $('#usage').innerHTML =
+      meter('Seats', used, state.seats, '', left > 0 ? `${left} open · includes pending invites` : 'All seats in use. Add more to invite people.') +
+      meter('File storage', 38.2, storageMax, ' GB', '10 GB per seat') +
+      meter('Automation runs', 4180, runsMax, '', 'Resets Jan 1 · 500 per seat');
+  }
+
+  // Seats dialog
+  let draftSeats = 12;
+  function paintSeats() {
+    const used = seatUse(), price = PLANS[state.plan].price;
+    $('#seat-out').textContent = draftSeats;
+    $('#seat-minus').disabled = draftSeats <= Math.max(1, used);
+    $('#seat-total').textContent = money(price * draftSeats);
+    const diff = draftSeats - state.seats;
+    $('#seat-note').textContent = diff === 0 ? `You're using ${used}. Changes are prorated on your next invoice.` : `${diff > 0 ? '+' : ''}${diff} seat${Math.abs(diff) === 1 ? '' : 's'}, ${diff > 0 ? '+' : '−'}${money(Math.abs(diff) * price)} each month. Prorated from today.`;
+  }
+  $('#open-seats').addEventListener('click', () => { draftSeats = state.seats; paintSeats(); $('#seats-dialog').showModal(); });
+  $('#seat-minus').addEventListener('click', () => { draftSeats--; paintSeats(); });
+  $('#seat-plus').addEventListener('click', () => { draftSeats = Math.min(200, draftSeats + 1); paintSeats(); });
+  $('#seats-dialog').addEventListener('close', () => {
+    if ($('#seats-dialog').returnValue !== 'confirm' || draftSeats === state.seats) return;
+    const prev = state.seats;
+    state.seats = draftSeats;
+    renderSeats();
+    toast(`Seats updated to ${state.seats}`, () => { state.seats = prev; renderSeats(); });
+  });
+
+  // Plan dialog
+  function paintPlans() {
+    const members = state.members.length + state.invites.length;
+    $('#plan-opts').innerHTML = Object.entries(PLANS).map(([name, p]) => {
+      const blocked = p.max && members > p.max;
+      return `<label class="plan-opt${blocked ? ' disabled' : ''}">
+        <input type="radio" name="plan" value="${name}"${name === state.plan ? ' checked' : ''}${blocked ? ' disabled' : ''}>
+        <span><strong>${name}${name === state.plan ? ' · current' : ''}</strong><span>${blocked ? `You have ${members} people. Starter allows ${p.max}.` : p.blurb}</span></span>
+        <span class="price num">${p.price ? '$' + p.price : 'Free'}</span>
+      </label>`;
+    }).join('');
+    syncPlanBtn();
+  }
+  function syncPlanBtn() {
+    const v = ($('#plan-opts input:checked') || {}).value || state.plan;
+    $('#plan-confirm').textContent = v === state.plan ? `Keep ${v}` : `Switch to ${v}`;
+  }
+  $('#plan-opts').addEventListener('change', syncPlanBtn);
+  $('#open-plan').addEventListener('click', () => { paintPlans(); $('#plan-dialog').showModal(); });
+  $('#plan-dialog').addEventListener('close', () => {
+    if ($('#plan-dialog').returnValue !== 'confirm') return;
+    const v = $('#plan-opts input:checked').value;
+    if (v === state.plan) return;
+    const prev = state.plan;
+    state.plan = v;
+    renderSeats();
+    toast(`Switched to ${v}. The change shows on your Jan 1 invoice.`, () => { state.plan = prev; renderSeats(); });
+  });
+
+  $('#bill-email-save').addEventListener('click', () => {
+    const el = $('#bill-email');
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(el.value.trim())) { el.setAttribute('aria-invalid', 'true'); el.focus(); toast('Enter a valid billing email.'); return; }
+    el.removeAttribute('aria-invalid');
+    toast(`Invoices will go to ${el.value.trim()}`);
+  });
+
+  /* ---------- Scrollspy & mobile nav ---------- */
+  const links = $$('#subnav a');
+  const sections = links.map(a => $(a.getAttribute('href')));
+  const mobile = matchMedia('(max-width: 960px)');
+  let current = null, ticking = false;
+  function spy() {
+    ticking = false;
+    const offset = mobile.matches ? 170 : 120;
+    let idx = 0;
+    sections.forEach((s, i) => { if (s.getBoundingClientRect().top - offset <= 0) idx = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) idx = sections.length - 1;
+    if (idx === current) return;
+    current = idx;
+    links.forEach((a, i) => i === idx ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'));
+    if (mobile.matches) {
+      const nav = $('#subnav'), a = links[idx];
+      nav.scrollTo({left: a.offsetLeft - 16, behavior: 'smooth'});
+    }
+  }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(spy); } }, {passive: true});
+
+  const menuBtn = $('#menu-btn');
+  menuBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = document.body.classList.toggle('rail-open');
+    menuBtn.setAttribute('aria-expanded', open);
+  });
+  document.addEventListener('click', e => {
+    if (document.body.classList.contains('rail-open') && !e.target.closest('#rail')) {
+      document.body.classList.remove('rail-open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && document.body.classList.contains('rail-open')) {
+      document.body.classList.remove('rail-open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.focus();
+    }
+  });
+
+  /* ---------- Init ---------- */
+  renderMatrix();
+  renderIntegrations();
+  renderMembers();
+  paintQuiet();
+  spy();
+})();
+</script>
+</body>
+</html>

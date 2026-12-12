@@ -19,24 +19,30 @@ Example:
 
 > Use $human-ui on our billing settings page. Keep the look; clean out the AI tells.
 
-### Does it change anything?
+### Before and after
 
-We gave Opus 5.5 three ordinary briefs (a landing page, an operations dashboard and a settings page) and ran each twice with the same prompt, model and tools. One run read the skill first; the other didn't.
+We asked Opus 5.5 with no skills for "a stunning, modern, futuristic landing page" for a bookkeeping app, then ran human-ui over the result. The dark palette, the lime accent, the italic serif and the product shot all stay. What goes: six animations that loop forever, a fake "Live sync" chip, cards that bob, an endlessly scrolling logo wall, an eyebrow on every section, an icon on every card, "All systems normal" in the footer, and count-up stats that rendered broken.
 
-![Six generated pages: without the skill on the left, with human-ui on the right](docs/human-ui/comparison.png)
+![A futuristic landing page before and after one human-ui pass](docs/human-ui/cleanup.png)
 
-Counted in the generated CSS across the three pages:
+### It keeps what is good
 
-| | Without | With human-ui |
+We ran the same pass on three more generated pages: a landing page, an operations dashboard and a settings page. It kept the dashboard's revenue chart and roast timeline, the Fraunces and Instrument Serif headings, and every palette. It removed only named tells, and each change is listed with the tell it fixed.
+
+![Three generated pages before and after a human-ui pass](docs/human-ui/comparison.png)
+
+Across the four pages:
+
+| | Before | After |
 | --- | ---: | ---: |
-| Uppercase label styles | 14 | 0 |
-| Monospace font rules | 15 | 1 (invoice IDs) |
-| Looping pulse animations | 2 | 0 |
-| Gradients and backdrop blur | 4 | 0 |
+| Animations that loop forever | 8 | 0 |
+| Section eyebrows | 11 | 1 (kept on purpose) |
+| Typefaces changed | | 0 |
+| Charts removed | | 0 |
 
-The pages with the skill keep their own look: a Fraunces serif headline on warm paper for the bookkeeping app, an espresso bar and copper accents for the roastery, a forest-green rail with saffron for the team app. All six pages are in [docs/human-ui/examples](docs/human-ui/examples).
+Every page is in [docs/human-ui/examples](docs/human-ui/examples), including a page generated from scratch with the skill.
 
-An earlier version of the skill went too far. It flattened every page to white and a neutral sans, so it now says what to keep as clearly as what to remove.
+An earlier version of the skill went too far. It flattened pages to white and a neutral sans, so it now spells out what to keep as clearly as what to remove.
 
 Entry point: [skills/human-ui/SKILL.md](skills/human-ui/SKILL.md).
 
