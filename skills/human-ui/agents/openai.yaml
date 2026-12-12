@@ -1,4 +1,4 @@
 interface:
   display_name: "Human UI"
-  short_description: "Build interfaces that don't look AI-generated"
-  default_prompt: "Use $human-ui to design this screen so it fits the product instead of a generic AI template."
+  short_description: "Remove AI tells from a UI without losing its personality"
+  default_prompt: "Use $human-ui to clean the AI tells out of this screen while keeping its look and voice."

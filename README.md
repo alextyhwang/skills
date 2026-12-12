@@ -2,12 +2,12 @@
 
 Reusable [Agent Skills](https://agentskills.io/specification) for practical creative work.
 
-- [human-ui](#human-ui): build interfaces that look like a person chose every part of them
+- [human-ui](#human-ui): take the AI tells out of an interface without losing its personality
 - [make-video](#make-video): edit photos, footage and music into a finished film
 
 ## human-ui
 
-Build and review web interfaces that fit their product instead of looking like every other AI-generated page. The skill turns [LLM UI Smells](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb) and the discussion under it into a working method: name the user's job, pick a direction from the product's own domain, build a small slice, render it, and decide keep, change or remove for every element before calling it done.
+Remove the tells that make an interface look AI-generated, and keep everything that gives it character. Based on [LLM UI Smells](https://gist.github.com/birep/bb865b2799d3f86d55fde62d7911afbb) and the discussion under it. The skill is a light editing pass, not a redesign: the palette, typefaces, layout and voice stay; the eyebrow labels, pulsing dots, invented telemetry, decorative monospace and sales filler go. It ends by listing each change and reverting any that doesn't fix a named tell.
 
 Install with the [skills CLI](https://skills.sh/docs/cli):
 
@@ -17,7 +17,7 @@ npx skills add alextyhwang/skills --skill human-ui --global
 
 Example:
 
-> Use $human-ui to redesign our billing settings page. Keep the existing components and tokens.
+> Use $human-ui on our billing settings page. Keep the look; clean out the AI tells.
 
 ### Does it change anything?
 
@@ -30,11 +30,13 @@ Counted in the generated CSS across the three pages:
 | | Without | With human-ui |
 | --- | ---: | ---: |
 | Uppercase label styles | 14 | 0 |
-| Monospace or serif display fonts | 4 | 0 |
+| Monospace font rules | 15 | 1 (invoice IDs) |
 | Looping pulse animations | 2 | 0 |
 | Gradients and backdrop blur | 4 | 0 |
 
-The model is already capable without help. The skill removes the reflexes and pushes the page toward the task: a transaction that needs a category, a "Needs attention" list with the next step, a warning only where a connection actually expired. All six pages are in [docs/human-ui/examples](docs/human-ui/examples).
+The pages with the skill keep their own look: a Fraunces serif headline on warm paper for the bookkeeping app, an espresso bar and copper accents for the roastery, a forest-green rail with saffron for the team app. All six pages are in [docs/human-ui/examples](docs/human-ui/examples).
+
+An earlier version of the skill went too far. It flattened every page to white and a neutral sans, so it now says what to keep as clearly as what to remove.
 
 Entry point: [skills/human-ui/SKILL.md](skills/human-ui/SKILL.md).
 
