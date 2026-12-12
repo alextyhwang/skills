@@ -33,12 +33,16 @@ overcorrected. Put the character back.
 2. **Check every element against the tells.** For each match, ask whether it
    helps the user in this spot. If it does, keep it. If not, make the smallest
    fix: delete it, or do the same idea plainly in the page's existing style.
-3. **Render and look again.** Compare the result with the direction you chose.
-   It should be the same page with less noise.
+3. **Finish the design.** Removing tells is half the job; a page with the
+   noise taken out and nothing else changed still looks unfinished. Do the
+   craft pass below so the result looks clearly better, not just emptier.
+4. **Render and look again.** Compare the result with the direction you chose.
+   It should be the same page, calmer and more confident.
 
 **Working on a page that already exists?** Edit it in place. Keep every
-typeface, color, chart, image, section and line of copy that is not a tell. The
-result should read as a short diff, not a rewrite. In an existing product, its
+typeface, brand color, chart, image, section and line of copy that is not a
+tell. Spacing, surfaces and layout may change in the craft pass; the identity
+may not. Someone who knows the original should recognise it instantly. In an existing product, its
 design system and conventions win; inspect the repository, components and
 screenshots before changing anything.
 
@@ -71,8 +75,10 @@ screenshots before changing anything.
 ### Effects
 
 - **Atmosphere for its own sake:** purple or indigo gradients, aurora blobs,
-  glow, glassmorphism. Fine when it is the brand, or when it shows depth or
-  state.
+  glow, glassmorphism, star fields, grids and noise behind everything, gradient
+  text on every heading. A brand color is character; the haze around it
+  usually is not. Keep the color, drop the haze, unless the effect shows depth
+  or state.
 - **Choreography:** every section fading up on scroll, parallax, hover effects
   that move several things at once. Keep feedback quick and local.
 
@@ -102,6 +108,34 @@ screenshots before changing anything.
 Voice is character. A specific, confident or funny headline is not a smell;
 replace only empty phrasing. Do not rewrite a headline with a point of view
 into a plain description of the product category.
+
+## The craft pass
+
+This is what a good designer does after the cleanup. It keeps the palette,
+typefaces, charts and voice, and makes them look intentional.
+
+- **Close the gaps you made.** If a removal leaves a hole, an empty card
+  middle, a lonely corner or a half-empty row, re-flow the layout: shorten the
+  card, move content up, widen what remains or let the main element take the
+  space. Nothing should look like something used to be there.
+- **One clear hierarchy.** Each view has one primary thing, set noticeably
+  larger than everything else. Use three or four type sizes per component, not
+  eight. Secondary text is clearly quieter, but still readable (4.5:1 for body
+  text).
+- **Calm surfaces.** Pick one way to separate things: a solid fill, a 1px
+  border or a soft shadow, not all three plus a glow. Keep the brand's color,
+  but let it sit on solid surfaces instead of hazes; one quiet light source at
+  most. Use one corner radius family and one spacing scale throughout.
+- **Spend the accent color.** The accent goes on the primary action and the
+  data that matters, not on every label, border and icon. When everything is
+  highlighted, nothing is.
+- **Align everything.** Shared edges, equal card heights in a row, numbers
+  aligned on their baselines, consistent padding inside every card.
+- **Fewer, larger things.** If two elements say the same thing, keep the
+  better one. Give the remaining content room.
+
+Judge it side by side with the original: someone who sees both should pick
+the new one without being told which is which.
 
 ## Do not overcorrect
 
