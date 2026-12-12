@@ -134,6 +134,11 @@ typefaces, charts and voice, and makes them look intentional.
   aligned on their baselines, consistent padding inside every card.
 - **Fewer, larger things.** If two elements say the same thing, keep the
   better one. Give the remaining content room.
+- **Quiet the busy parts.** On a dense page, every card, row and toolbar
+  should read at a glance. Trim secondary chips, tags, sublines, counts and
+  utility buttons until each item carries its main fact and at most one or two
+  supporting details; move the rest behind a tap or drop it. Cleaner is the
+  goal; the character stays in the type, color, imagery and voice.
 
 Judge it side by side with the original: someone who sees both should pick
 the new one without being told which is which.
